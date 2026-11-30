@@ -27,6 +27,5 @@ export const getPrisonerData = (req: Request, res: Response, next: NextFunction)
   if (req.middleware?.prisonerData) {
     res.locals.prisonerDetails = toPrisonerDetails(req.middleware.prisonerData)
   }
-
   return next()
 }
