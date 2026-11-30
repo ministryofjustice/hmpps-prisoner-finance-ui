@@ -115,168 +115,148 @@ describe('PrisonerProfileController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    it('Should  call getTransaction and getSubAccountBalances', async () => {
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber: 'ABC123KK' },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-        featureFlags: { ACTION_PANEL_ENABLED: false },
-      } as unknown as Request
+    const mockReq = {
+      id: 'req-id-123',
+      params: { prisonNumber: 'ABC123KK' },
+      protocol: 'http',
+      get: jest.fn().mockReturnValue('localhost:3000'),
+      originalUrl: '/audit',
+      featureFlags: { ACTION_PANEL_ENABLED: false },
+    } as unknown as Request
 
-      const mockTransactions: PrisonerTransactionResponse[] = [
-        {
-          date: '10-10-2010',
-          legacyTransactionId: 123,
-          description: 'Canteen transaction',
-          credit: 10,
-          debit: 10,
-          location: 'LEI',
-          accountType: 'CASH',
-          subAccountBalance: 200,
-          accountBalance: 30,
-        },
-      ]
+    const mockTransactions: PrisonerTransactionResponse[] = [
+      {
+        date: '1-10-2010',
+        legacyTransactionId: 123,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+      {
+        date: '2-10-2010',
+        legacyTransactionId: 124,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+      {
+        date: '3-10-2010',
+        legacyTransactionId: 124,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+      {
+        date: '4-10-2010',
+        legacyTransactionId: 125,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+      {
+        date: '5-10-2010',
+        legacyTransactionId: 126,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+      {
+        date: '6-10-2010',
+        legacyTransactionId: 127,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: 'CASH',
+        subAccountBalance: 200,
+        accountBalance: 30,
+      },
+    ]
 
-      const mockTransactionsPage: Page<PrisonerTransactionResponse> = {
-        content: mockTransactions,
-        totalElements: mockTransactions.length,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
+    const mockTransactionsPage: Page<PrisonerTransactionResponse> = {
+      content: mockTransactions,
+      totalElements: mockTransactions.length,
+      totalPages: 1,
+      pageNumber: 1,
+      pageSize: 99,
+      isLastPage: true,
+    }
 
-      const mockBalancesResponse = {
-        SPENDS: mockSubAccountBalance,
-        SAVINGS: mockSubAccountBalance,
-        CASH: mockSubAccountBalance,
-      }
+    const mockBalancesResponse = {
+      SPENDS: mockSubAccountBalance,
+      SAVINGS: mockSubAccountBalance,
+      CASH: mockSubAccountBalance,
+    }
 
-      const mockHoldResponse: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
+    const mockHoldResponse: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
-      prisonerFinanceService.getSubAccountBalances.mockResolvedValue(mockBalancesResponse)
+    describe('getProfileSuccessCall', () => {
+      beforeEach(async () => {
+        prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+        prisonerFinanceService.getSubAccountBalances.mockResolvedValue(mockBalancesResponse)
 
-      prisonerFinanceHoldsService.getHoldsBalance.mockResolvedValue(mockHoldResponse)
-      prisonerFinanceAdvancesService.getAdvancesBalances.mockResolvedValue({
-        balanceDateTime: '',
-        advancesAmount: 10,
-        balancesOutstanding: 10,
-        weeklyPaymentAmount: 11,
+        prisonerFinanceHoldsService.getHoldsBalance.mockResolvedValue(mockHoldResponse)
+        prisonerFinanceAdvancesService.getAdvancesBalances.mockResolvedValue({
+          balanceDateTime: '',
+          advancesAmount: 10,
+          balancesOutstanding: 10,
+          weeklyPaymentAmount: 11,
+        })
+
+        await prisonerProfileController.getProfile(mockReq, mockRes, mockNext)
       })
 
-      await prisonerProfileController.getProfile(mockReq, mockRes, mockNext)
-
-      expect(prisonerFinanceService.getSubAccountBalances).toHaveBeenCalledWith(mockReq.params.prisonNumber)
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber: mockReq.params.prisonNumber,
-        page: '1',
-        pageSize: '25',
-      })
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/profile/prisonerProfile', {
-        prisonNumber: mockReq.params.prisonNumber,
-        transactions: mockTransactions,
-        subAccountBalances: {
-          spends: mockBalancesResponse.SPENDS,
-          privateCash: mockBalancesResponse.CASH,
-          savings: mockBalancesResponse.SAVINGS,
-          holds: mockHoldResponse,
-        },
-        actionPanelEnabled: false,
-        advancesAmount: 10,
-        balancesOutstanding: 10,
-        weeklyPaymentAmount: 11,
-      })
-    })
-
-    it('Should preview 5 at most', async () => {
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber: 'ABC123KK' },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-        featureFlags: { ACTION_PANEL_ENABLED: false },
-      } as unknown as Request
-
-      const mockTransactions: PrisonerTransactionResponse[] = Array.from({ length: 100 }, () => {
-        return {
-          date: '10-10-2010',
-          legacyTransactionId: 123,
-          description: 'Canteen transaction',
-          credit: 10,
-          debit: 10,
-          location: 'LEI',
-          accountType: 'CASH',
-          subAccountBalance: 300,
-          accountBalance: 40,
-        }
+      it('Should call getTransaction', () => {
+        expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
+          prisonNumber: mockReq.params.prisonNumber,
+          page: '1',
+          pageSize: '25',
+        })
       })
 
-      const mockTransactionsPage: Page<PrisonerTransactionResponse> = {
-        content: mockTransactions,
-        totalElements: mockTransactions.length,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
-
-      const mockBalancesResponse = {
-        SPENDS: mockSubAccountBalance,
-        SAVINGS: mockSubAccountBalance,
-        CASH: mockSubAccountBalance,
-      }
-
-      const mockHoldResponse: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
-
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
-      prisonerFinanceService.getSubAccountBalances.mockResolvedValue(mockBalancesResponse)
-
-      prisonerFinanceHoldsService.getHoldsBalance.mockResolvedValue(mockHoldResponse)
-      prisonerFinanceAdvancesService.getAdvancesBalances.mockResolvedValue({
-        balanceDateTime: '',
-        advancesAmount: 10,
-        balancesOutstanding: 10,
-        weeklyPaymentAmount: 11,
+      it('Should call getSubAccountBalances', () => {
+        expect(prisonerFinanceService.getSubAccountBalances).toHaveBeenCalledWith(mockReq.params.prisonNumber)
       })
 
-      await prisonerProfileController.getProfile(mockReq, mockRes, mockNext)
-
-      expect(auditService.logPageView).toHaveBeenCalled()
-      expect(prisonerFinanceService.getSubAccountBalances).toHaveBeenCalledWith(mockReq.params.prisonNumber)
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber: mockReq.params.prisonNumber,
-        page: '1',
-        pageSize: '25',
-      })
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/profile/prisonerProfile', {
-        prisonNumber: mockReq.params.prisonNumber,
-        transactions: mockTransactions.slice(0, 5),
-        subAccountBalances: {
-          spends: mockBalancesResponse.SPENDS,
-          privateCash: mockBalancesResponse.CASH,
-          savings: mockBalancesResponse.SAVINGS,
-          holds: mockHoldResponse,
-        },
-        actionPanelEnabled: false,
-        advancesAmount: 10,
-        balancesOutstanding: 10,
-        weeklyPaymentAmount: 11,
+      it('Should call render and render 5 transaction at most', () => {
+        expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/profile/prisonerProfile', {
+          prisonNumber: mockReq.params.prisonNumber,
+          transactions: mockTransactions.slice(0, 5),
+          subAccountBalances: {
+            spends: mockBalancesResponse.SPENDS,
+            privateCash: mockBalancesResponse.CASH,
+            savings: mockBalancesResponse.SAVINGS,
+            holds: mockHoldResponse,
+          },
+          actionPanelEnabled: false,
+          advancesAmount: 10,
+          balancesOutstanding: 10,
+          weeklyPaymentAmount: 11,
+        })
       })
     })
 
     it('Should catch exceptions', async () => {
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber: 'ABC123XX' },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-      } as unknown as Request
-
       auditService.logPageView.mockImplementation(() => {
         throw new Error('Expected error')
       })

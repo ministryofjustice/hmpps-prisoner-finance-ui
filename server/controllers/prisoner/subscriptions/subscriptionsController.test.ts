@@ -111,51 +111,60 @@ describe('SubscriptionsController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    it('Should call get subscriptions, subscriptions summary, and log Audit', async () => {
-      const prisonNumber = 'ABC123KK'
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-        query: {
-          page: '1',
-        },
-      } as unknown as Request
+    const prisonNumber = 'ABC123KK'
+    const mockReq = {
+      id: 'req-id-123',
+      params: { prisonNumber },
+      protocol: 'http',
+      get: jest.fn().mockReturnValue('localhost:3000'),
+      originalUrl: '/audit',
+      query: {
+        page: '1',
+      },
+    } as unknown as Request
 
-      const pagedSubscriptionsResponse: Page<PrisonerSubscriptionResponse> = {
-        content: [],
-        totalElements: 0,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
-      const summaryResponse: PrisonerSubscriptionSummaryResponse = {
-        weeklyPaymentAmount: 100,
-        subscriptionCount: 2,
-      }
+    const pagedSubscriptionsResponse: Page<PrisonerSubscriptionResponse> = {
+      content: [],
+      totalElements: 0,
+      totalPages: 1,
+      pageNumber: 1,
+      pageSize: 99,
+      isLastPage: true,
+    }
+    const summaryResponse: PrisonerSubscriptionSummaryResponse = {
+      weeklyPaymentAmount: 100,
+      subscriptionCount: 2,
+    }
 
+    beforeEach(async () => {
       prisonerFinanceSubscriptionsService.getSubscriptions.mockResolvedValue(pagedSubscriptionsResponse)
       prisonerFinanceSubscriptionsService.getSubscriptionsSummary.mockResolvedValue(summaryResponse)
 
       await subscriptionController.getSubscriptions(mockReq, mockRes, mockNext)
+    })
 
+    it('Should call audit', () => {
       expect(auditService.logPageView).toHaveBeenCalledWith(AuditPage.PRISONER_SUBSCRIPTIONS, {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
         subjectId: prisonNumber,
       })
+    })
 
+    it('Should call get subscriptions', () => {
       expect(prisonerFinanceSubscriptionsService.getSubscriptions).toHaveBeenCalledWith(
         mockReq.params.prisonNumber,
         '1',
         false,
       )
-      expect(prisonerFinanceSubscriptionsService.getSubscriptionsSummary).toHaveBeenCalledWith(prisonNumber)
+    })
 
+    it('Should call get getSubscriptionsSummary', () => {
+      expect(prisonerFinanceSubscriptionsService.getSubscriptionsSummary).toHaveBeenCalledWith(prisonNumber)
+    })
+
+    it('Should call get render', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/subscriptions/subscriptions', {
         prisonNumber: mockReq.params.prisonNumber,
         subscriptions: pagedSubscriptionsResponse.content,

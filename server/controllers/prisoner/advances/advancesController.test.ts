@@ -62,6 +62,7 @@ describe('AdvancesController', () => {
   })
 
   const mockNext: e.NextFunction = jest.fn()
+  const prisonNumber = 'ABC123KK'
 
   beforeEach(() => {
     jest.resetAllMocks()
@@ -105,6 +106,17 @@ describe('AdvancesController', () => {
   })
 
   describe('getAdvances', () => {
+    const mockReq = {
+      id: 'req-id-123',
+      params: { prisonNumber },
+      protocol: 'http',
+      get: jest.fn().mockReturnValue('localhost:3000'),
+      originalUrl: '/audit',
+      query: {
+        page: '1',
+      },
+    } as unknown as Request
+
     const mockRes: Response = {
       locals: {
         user: { username: 'test-user' },
@@ -115,51 +127,48 @@ describe('AdvancesController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    it('Should call get advances, balances, and log Audit', async () => {
-      const prisonNumber = 'ABC123KK'
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-        query: {
-          page: '1',
-        },
-      } as unknown as Request
+    const advanceBalances: PrisonerTotalAdvanceBalanceResponse = {
+      balanceDateTime: '',
+      advancesAmount: 100,
+      balancesOutstanding: 10,
+      weeklyPaymentAmount: 1,
+    }
+    const prisonerAdvances: PrisonerAdvanceResponse[] = []
 
-      const advanceBalances: PrisonerTotalAdvanceBalanceResponse = {
-        balanceDateTime: '',
-        advancesAmount: 100,
-        balancesOutstanding: 10,
-        weeklyPaymentAmount: 1,
-      }
-      const prisonerAdvances: PrisonerAdvanceResponse[] = []
+    const mockAdvancesPage: Page<PrisonerAdvanceResponse> = {
+      content: prisonerAdvances,
+      totalElements: prisonerAdvances.length,
+      totalPages: 1,
+      pageNumber: 1,
+      pageSize: 99,
+      isLastPage: true,
+    }
 
-      const mockAdvancesPage: Page<PrisonerAdvanceResponse> = {
-        content: prisonerAdvances,
-        totalElements: prisonerAdvances.length,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
-
+    beforeEach(async () => {
       prisonerFinanceAdvancesService.getAdvances.mockResolvedValue(mockAdvancesPage)
       prisonerFinanceAdvancesService.getAdvancesBalances.mockResolvedValue(advanceBalances)
 
       await advancesController.getAdvances(mockReq, mockRes, mockNext)
+    })
 
+    it('Should call get advances', async () => {
+      expect(prisonerFinanceAdvancesService.getAdvances).toHaveBeenCalledWith(mockReq.params.prisonNumber, '1', false)
+    })
+
+    it('Should get balances', async () => {
+      expect(prisonerFinanceAdvancesService.getAdvancesBalances).toHaveBeenCalledWith(prisonNumber)
+    })
+
+    it('Should log audit', async () => {
       expect(auditService.logPageView).toHaveBeenCalledWith(AuditPage.PRISONER_ADVANCES, {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
         subjectId: prisonNumber,
       })
+    })
 
-      expect(prisonerFinanceAdvancesService.getAdvances).toHaveBeenCalledWith(mockReq.params.prisonNumber, '1', false)
-      expect(prisonerFinanceAdvancesService.getAdvancesBalances).toHaveBeenCalledWith(prisonNumber)
-
+    it('Should call render', async () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/advances/advances', {
         prisonNumber: mockReq.params.prisonNumber,
         advances: prisonerAdvances,
@@ -201,56 +210,65 @@ describe('AdvancesController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    it('Should call get advance, payments, and log Audit', async () => {
-      const prisonNumber = 'ABC123KK'
-      const advanceId = '123'
-      const mockReq = {
-        id: 'req-id-123',
-        params: { prisonNumber, advanceId },
-        protocol: 'http',
-        get: jest.fn().mockReturnValue('localhost:3000'),
-        originalUrl: '/audit',
-        query: {
-          page: '1',
-        },
-      } as unknown as Request
+    const advanceId = '123'
 
-      const mockAdvanceBalance: PrisonerAdvanceBalanceResponse = {
-        balanceDateTime: '',
-        advanceAmount: 100,
-        balanceOutstanding: 10,
-        weeklyPaymentAmount: 1,
-        remainingPayments: 4,
-        nextPaymentDate: '',
-        status: 'ACTIVE',
-      }
+    const mockAdvanceBalance: PrisonerAdvanceBalanceResponse = {
+      balanceDateTime: '',
+      advanceAmount: 100,
+      balanceOutstanding: 10,
+      weeklyPaymentAmount: 1,
+      remainingPayments: 4,
+      nextPaymentDate: '',
+      status: 'ACTIVE',
+    }
 
-      const prisonerAdvancePayments: PrisonerAdvancePaymentsResponse[] = []
+    const prisonerAdvancePayments: PrisonerAdvancePaymentsResponse[] = []
 
-      const mockAdvancePaymentsPage: Page<PrisonerAdvancePaymentsResponse> = {
-        content: prisonerAdvancePayments,
-        totalElements: prisonerAdvancePayments.length,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
+    const mockAdvancePaymentsPage: Page<PrisonerAdvancePaymentsResponse> = {
+      content: prisonerAdvancePayments,
+      totalElements: prisonerAdvancePayments.length,
+      totalPages: 1,
+      pageNumber: 1,
+      pageSize: 99,
+      isLastPage: true,
+    }
 
+    const mockReq = {
+      id: 'req-id-123',
+      params: { prisonNumber, advanceId },
+      protocol: 'http',
+      get: jest.fn().mockReturnValue('localhost:3000'),
+      originalUrl: '/audit',
+      query: {
+        page: '1',
+      },
+    } as unknown as Request
+
+    beforeEach(async () => {
       prisonerFinanceAdvancesService.getAdvanceBalance.mockResolvedValue(mockAdvanceBalance)
       prisonerFinanceAdvancesService.getAdvancePayments.mockResolvedValue(mockAdvancePaymentsPage)
 
       await advancesController.getAdvanceDetail(mockReq, mockRes, mockNext)
+    })
 
+    it('Should log audit', () => {
       expect(auditService.logPageView).toHaveBeenCalledWith(AuditPage.PRISONER_ADVANCE_DETAIL, {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
         subjectId: prisonNumber,
       })
+    })
 
+    it('Should get advance balance', () => {
       expect(prisonerFinanceAdvancesService.getAdvanceBalance).toHaveBeenCalledWith(advanceId)
-      expect(prisonerFinanceAdvancesService.getAdvancePayments).toHaveBeenCalledWith(advanceId, '1', false)
+    })
 
+    it('Should get advance payments', () => {
+      expect(prisonerFinanceAdvancesService.getAdvancePayments).toHaveBeenCalledWith(advanceId, '1', false)
+    })
+
+    it('Should call render', async () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/advances/advanceDetail', {
         prisonNumber: mockReq.params.prisonNumber,
         advancePayments: mockAdvancePaymentsPage.content,
