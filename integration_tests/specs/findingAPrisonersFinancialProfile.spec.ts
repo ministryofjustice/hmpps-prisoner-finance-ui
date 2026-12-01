@@ -325,5 +325,21 @@ test.describe('Finding a prisoners financial profile', () => {
     const bottomCurrentPageA = bottomCurrentPageLi.locator('a')
     expect(await bottomCurrentPageA.getAttribute('aria-current')).toBe('page')
     expect(await bottomCurrentPageA.innerText()).toBe('9')
-  })
+})
+
+
+ test('should show breadcrumbs', async ({ page })=> {
+             
+          const findPrisonerPage = await FindPrisonerPage.load(page)
+
+          const breadCrumbsList = await findPrisonerPage.breadCrumbs.getByRole('listitem').all()
+
+          expect(breadCrumbsList.length).toBe(1)
+
+          const prisonerFinanceBreadcrumbs = findPrisonerPage.breadCrumbs.getByRole('link', { name: 'Prisoner Finance', exact: true })
+
+          expect(await prisonerFinanceBreadcrumbs.getAttribute('href')).toBe('/')   
+    })
+
+
 })

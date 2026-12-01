@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express'
 
-type Breadcrumb = { href: string; text: string }
+export type Breadcrumb = { href: string; text: string }
 
 class Breadcrumbs {
   breadcrumbs: Breadcrumb[]
@@ -30,7 +30,7 @@ class Breadcrumbs {
   }
 }
 
-export default function setUpBreadcrumbs(): RequestHandler {
+export function setUpBreadcrumbs(): RequestHandler {
   return (_: Request, res: Response, next: NextFunction): void => {
     res.locals.breadcrumbs = new Breadcrumbs(res)
     next()

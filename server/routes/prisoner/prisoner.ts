@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Request, Response, NextFunction, Router } from 'express'
 import { Services } from '../../services'
 import { getPrisonerData, populatePrisonerDetails } from '../../middleware/populatePrisonerDetails'
 import getPrisonNames from '../../middleware/getPrisonNames'
@@ -10,10 +10,13 @@ import prisonerAdvancesRouter from './advances/prisonerAdvances'
 import prisonerSubscriptionsRouter from './subscriptions/prisonerSubscriptions'
 import FindPrisonerController from '../../controllers/prisoner/findPrisoner/findPrisonerController'
 import prisonerProfileController from './profile/prisonerProfile'
+import { capitalize } from 'lodash'
 
 export default function routes(services: Services): Router {
   const prisonerRouter = Router()
   const findPrisonerController = new FindPrisonerController(services)
+
+  
 
   prisonerRouter.get('/', findPrisonerController.getFindPrisoner)
 
@@ -23,8 +26,22 @@ export default function routes(services: Services): Router {
     populatePrisonerDetails(services),
     getPrisonerData,
     getPrisonNames(services),
-    prisonerNotFoundHandler,
+    prisonerNotFoundHandler,  
+     
   )
+
+    function formatName(firstName : string, lastName : string) : string {
+      return capitalize(lastName) + ', ' + capitalize(firstName)
+    }
+
+   prisonerRouter.use((req :Request, res:Response, next:NextFunction)=>{
+      const {firstName, lastName} = res.locals.prisonerDetails
+      // text = firstName? formatName(firstName, lastName) : req.params.prisonNumber as string
+
+      res.locals.breadcrumbs?.addItems({ text: formatName(firstName, lastName) , href: '' })
+      next()
+    })
+
 
   prisonerRouter.use('/:prisonNumber/account', prisonerTransactionsRouter(services))
   prisonerRouter.use('/:prisonNumber', prisonerHoldsRouter(services))

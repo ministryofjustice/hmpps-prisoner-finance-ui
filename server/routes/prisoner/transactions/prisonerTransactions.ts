@@ -10,6 +10,7 @@ export default function routes(services: Services): Router {
   prisonerTransactionsRouter.get('/', (req: Request, res: Response, next: NextFunction) => {
     res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS
     res.locals.showHolds = req.featureFlags.HOLDS_ENABLED
+    
     return transactionController.getTransactions(req, res, next)
   })
 

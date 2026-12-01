@@ -25,7 +25,13 @@ export const toPrisonerDetails = (prisoner: Prisoner): PrisonerDetails => ({
 
 export const getPrisonerData = (req: Request, res: Response, next: NextFunction): void => {
   if (req.middleware?.prisonerData) {
-    res.locals.prisonerDetails = toPrisonerDetails(req.middleware.prisonerData)
+    res.locals.prisonerDetails = toPrisonerDetails(req.middleware.prisonerData)        
   }
   return next()
+}
+
+declare module 'express-serve-static-core' {
+  interface Locals {
+    prisonerDetails?: PrisonerDetails
+  }
 }

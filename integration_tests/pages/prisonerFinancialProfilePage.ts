@@ -18,6 +18,8 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
 
   readonly advancesCard: Locator
 
+  readonly breadCrumbs : Locator
+
   private constructor(page: Page) {
     super(page)
     this.heading = page.getByRole('heading', { name: 'Finances', exact: true })
@@ -33,6 +35,8 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
     this.actionMenuBlock = page.locator('.hmpps-actions-block')
 
     this.advancesCard = page.locator('.advances-link-card')
+
+    this.breadCrumbs = page.locator('.govuk-breadcrumbs')
   }
 
   static async load(page: Page, prisonNumber: string): Promise<PrisonerFinancialProfilePage> {

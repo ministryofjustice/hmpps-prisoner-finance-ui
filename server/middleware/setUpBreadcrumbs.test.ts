@@ -1,6 +1,6 @@
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express'
 
-import setUpBreadcrumbs from './setUpBreadcrumbs'
+import { setUpBreadcrumbs } from './setUpBreadcrumbs'
 
 describe('breadcrumbs', () => {
   let mockReq: ExpressRequest

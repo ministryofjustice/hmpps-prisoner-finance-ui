@@ -13,7 +13,7 @@ import setUpWebSession from '../../middleware/setUpWebSession'
 import HmppsAuditClient from '../../data/hmppsAuditClient'
 import FeatureFlagService from '../../services/featureFlagService'
 import setUpFeatureFlags from '../../middleware/setUpFeatureFlags'
-import setUpBreadcrumbs from '../../middleware/setUpBreadcrumbs'
+import { setUpBreadcrumbs } from '../../middleware/setUpBreadcrumbs'
 
 jest.mock('../../services/auditService')
 jest.mock('../../services/featureFlagService')
@@ -76,7 +76,8 @@ function appSetup(
   })
   // Runs after res.locals is initialised (mirrors app.ts) so locals it sets survive.
   app.use(setUpFeatureFlags(services.featureFlagService))
-  app.use(setUpBreadcrumbs)
+
+  app.use(setUpBreadcrumbs())
   app.use((req, _res, next) => {
     req.id = randomUUID()
     next()
