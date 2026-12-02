@@ -7,7 +7,6 @@ import * as prisonerFinanceHoldsApi from '../mockApis/prisonerFinanceHoldsApi'
 import * as prisonerFinanceApi from '../mockApis/prisonerFinanceApi'
 import prisonerSearchApi from '../mockApis/prisonerSearchApi'
 import prisonRegisterApi from '../mockApis/prisonRegisterApi'
-import PrisonerFinancialProfilePage from '../pages/prisonerFinancialProfilePage'
 import prisonApi from '../mockApis/prisonApi'
 import componentsApi from '../mockApis/componentsApi'
 import FindPrisonerPage from '../pages/findPrisonerPage'
@@ -226,24 +225,27 @@ test.describe('Showing transactions for all sub accounts', () => {
     await expect(noTransactionsMessage).toHaveText('No transactions found')
   })
 
-   test('should show breadcrumbs', async ({ page })=> {
-   
-            const prisonNumber = 'EE1234E'
+  test('should show breadcrumbs', async ({ page }) => {
+    const prisonNumber = 'EE1234E'
 
-   await prisonerSearchApi.stubGetPrisoner(prisonNumber)
-      await componentsApi.stubComponents()
-      await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload)
-      await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
-   
+    await prisonerSearchApi.stubGetPrisoner(prisonNumber)
+    await componentsApi.stubComponents()
+    await prisonApi.stubGetPrisonerImage()
+    await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload)
+    await prisonRegisterApi.stubGetPrisonNames()
+    await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
+    await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
+    await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
 
-          const prisonerTransactionsPage = await PrisonerTransactionsPage.load(page, prisonNumber)
+    const prisonerTransactionsPage = await PrisonerTransactionsPage.load(page, prisonNumber)
 
-          const breadCrumbsList = await prisonerTransactionsPage.breadCrumbs.getByRole('listitem').all()
+    const breadCrumbsList = await prisonerTransactionsPage.breadcrumbs.getByRole('listitem').all()
 
-          const expectedBreadcrumbs = [{ text : 'Prisoner Finance', href : '/'},{ text : 'Smith, John', href : '/prisoner/EE1234E'}]
+    const expectedBreadcrumbs = [
+      { text: 'Prisoner Finance', href: '/' },
+      { text: 'Smith, John', href: '/prisoner/EE1234E' },
+    ]
 
-          expect(await validateBreadcrumbs(breadCrumbsList, expectedBreadcrumbs)).toBe(true)          
-    }) 
+    expect(await validateBreadcrumbs(breadCrumbsList, expectedBreadcrumbs)).toBe(true)
+  })
 })

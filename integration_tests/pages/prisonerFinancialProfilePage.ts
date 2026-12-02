@@ -18,7 +18,7 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
 
   readonly advancesCard: Locator
 
-  readonly breadCrumbs : Locator
+  readonly breadCrumbs: Locator
 
   private constructor(page: Page) {
     super(page)

@@ -12,14 +12,14 @@ export default class FindPrisonerPage extends AbstractPage {
 
   readonly topPagination: Locator
 
-  readonly bottomPagination: Locator  
+  readonly bottomPagination: Locator
 
-  readonly breadCrumbs : Locator
+  readonly breadCrumbs: Locator
 
   private constructor(page: Page) {
     super(page)
     this.heading = page.getByRole('heading', { name: 'View prisoner finances', exact: true })
-   
+
     this.prisonNumberInput = page.getByLabel('Name or prison number', { exact: false })
     this.submitButton = page.getByRole('button', { name: 'Submit', exact: true })
 

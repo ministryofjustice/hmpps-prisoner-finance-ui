@@ -9,7 +9,7 @@ class Breadcrumbs {
     this.breadcrumbs = []
   }
 
-  popLastItem(): Breadcrumb {
+  popLastItem(): Breadcrumb | undefined {
     return this.breadcrumbs.pop()
   }
 

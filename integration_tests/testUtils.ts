@@ -67,10 +67,9 @@ export const setSessionData = async (context: BrowserContext, data: Record<strin
   await client.set(unsignedCookie as string, JSON.stringify(data))
 }
 
-export const validateBreadcrumbs = async (breadcrumbs : Locator[], expectedBreadcrumbs : Breadcrumb[]) => {
-  return expectedBreadcrumbs.every( async ({href, text}, i)=> {
-      
-      const breadcrumb = breadcrumbs[i].getByRole('link', { name: text, exact: true })
-      return await breadcrumb.getAttribute('href') == href
+export const validateBreadcrumbs = async (breadcrumbs: Locator[], expectedBreadcrumbs: Breadcrumb[]) => {
+  return expectedBreadcrumbs.every(async ({ href, text }, i) => {
+    const breadcrumb = breadcrumbs[i].getByRole('link', { name: text, exact: true })
+    return (await breadcrumb.getAttribute('href')) === href
   })
 }

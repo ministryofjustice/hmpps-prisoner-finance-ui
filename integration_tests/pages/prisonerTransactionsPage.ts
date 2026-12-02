@@ -30,12 +30,12 @@ export default class PrisonerTransactionsPage extends AbstractPage {
 
   readonly printTransactionsButton: Locator
 
-  readonly breadCrumbs : Locator
+  readonly breadcrumbs: Locator
 
   private constructor(page: Page, headerText: string) {
     super(page)
     this.heading = page.getByRole('heading', { name: headerText, exact: true })
-    
+
     this.profileHeader = page.locator('.mini-profile, .hmpps-profile-banner').first()
 
     this.currentBalanceCard = page
@@ -59,7 +59,7 @@ export default class PrisonerTransactionsPage extends AbstractPage {
 
     this.printTransactionsButton = page.getByRole('button', { name: 'Download or print transactions' })
 
-     this.breadCrumbs = page.locator('.govuk-breadcrumbs')
+    this.breadcrumbs = page.locator('.govuk-breadcrumbs')
   }
 
   static async load(page: Page, prisonNumber: string): Promise<PrisonerTransactionsPage> {

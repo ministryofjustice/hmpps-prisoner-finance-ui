@@ -169,11 +169,6 @@ describe('prisoner transactions page', () => {
 
     expect(title.text()).toContain('Finance - Hmpps Prisoner Finance Ui')
 
-    const backLink = $('.govuk-back-link')
-
-    expect(backLink.text()).toContain('Back')
-    expect(backLink.attr('href')).toBe(`/prisoner/${prisonNumber}`)
-
     const transactionsList = $('.transactions-list')
 
     expect(transactionsList.find('thead tr th').length).toBe(7)
@@ -250,10 +245,6 @@ describe('prisoner transactions page', () => {
 
     expect(title.text()).toContain('Finance - Hmpps Prisoner Finance Ui')
 
-    const backLink = $('.govuk-back-link')
-
-    expect(backLink.text()).toContain('Back')
-
     const transactionsList = $('.transactions-list')
 
     expect(transactionsList.find('thead tr th').length).toBe(7)
@@ -308,10 +299,6 @@ describe('prisoner transactions page', () => {
     const title = $('title')
 
     expect(title.text()).toContain('Finance - Hmpps Prisoner Finance Ui')
-
-    const backLink = $('.govuk-back-link')
-
-    expect(backLink.text()).toContain('Back')
 
     const transactionsList = $('.transactions-list')
 

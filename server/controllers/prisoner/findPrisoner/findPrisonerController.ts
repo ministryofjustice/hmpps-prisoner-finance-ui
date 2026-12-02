@@ -32,16 +32,16 @@ class FindPrisonerController {
     if (parsedQueries.error) {
       res.render('pages/prisoner/find/find', {
         currentCaseload: currentCaseload.description,
-        ...formatSearchFilterValidationErrors(parsedQueries.error)
-        //breadcrumbs: res.locals.breadcrumbs  
+        ...formatSearchFilterValidationErrors(parsedQueries.error),
+        // breadcrumbs: res.locals.breadcrumbs
       })
       return
     }
 
     if (!parsedQueries.data.term) {
       res.render('pages/prisoner/find/find', {
-        currentCaseload: currentCaseload.description
-        //breadcrumbs: res.locals.breadcrumbs  
+        currentCaseload: currentCaseload.description,
+        // breadcrumbs: res.locals.breadcrumbs
       })
       return
     }
@@ -69,8 +69,8 @@ class FindPrisonerController {
       currentCaseload: currentCaseload.description,
       matchingPrisoners: matchingPrisoners.content,
       term: parsedQueries.data.term,
-      paginationItems
-      //breadcrumbs: res.locals.breadcrumbs      
+      paginationItems,
+      // breadcrumbs: res.locals.breadcrumbs
     })
   }
 }

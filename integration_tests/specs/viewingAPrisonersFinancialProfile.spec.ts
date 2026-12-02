@@ -237,22 +237,22 @@ test.describe('Viewing a prisoners financial profile', () => {
       await PrisonerMoneyPage.verifyOnPage(page, prisonNumber, 'Private cash transactions', 'private-cash')
     })
 
-   
-    test('should show breadcrumbs', async ({ page })=> {
-   
-          await setupPrisonerProfileStubs()
+    test('should show breadcrumbs', async ({ page }) => {
+      await setupPrisonerProfileStubs()
 
-          const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
+      const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
 
-          const breadCrumbsList = await prisonerProfilePage.breadCrumbs.getByRole('listitem').all()
+      const breadCrumbsList = await prisonerProfilePage.breadCrumbs.getByRole('listitem').all()
 
-          expect(breadCrumbsList.length).toEqual(1)
+      expect(breadCrumbsList.length).toEqual(1)
 
-          const prisonerFinanceBreadcrumbs = prisonerProfilePage.breadCrumbs.getByRole('link', { name: 'Prisoner Finance', exact: true })
+      const prisonerFinanceBreadcrumbs = prisonerProfilePage.breadCrumbs.getByRole('link', {
+        name: 'Prisoner Finance',
+        exact: true,
+      })
 
-          expect(await prisonerFinanceBreadcrumbs.getAttribute('href')).toBe('/')   
+      expect(await prisonerFinanceBreadcrumbs.getAttribute('href')).toBe('/')
     })
-
 
     test('Should show the actions that can be performed', async ({ page }) => {
       await setupPrisonerProfileStubs()
