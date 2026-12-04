@@ -330,11 +330,11 @@ test.describe('Finding a prisoners financial profile', () => {
   test('should show breadcrumbs', async ({ page }) => {
     const findPrisonerPage = await FindPrisonerPage.load(page)
 
-    const breadCrumbsList = await findPrisonerPage.breadCrumbs.getByRole('listitem').all()
+    const breadcrumbsList = await findPrisonerPage.breadcrumbs.getByRole('listitem').all()
 
-    expect(breadCrumbsList.length).toBe(1)
+    expect(breadcrumbsList.length).toBe(1)
 
-    const prisonerFinanceBreadcrumbs = findPrisonerPage.breadCrumbs.getByRole('link', {
+    const prisonerFinanceBreadcrumbs = findPrisonerPage.breadcrumbs.getByRole('link', {
       name: 'Prisoner Finance',
       exact: true,
     })

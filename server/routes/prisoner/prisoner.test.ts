@@ -238,7 +238,6 @@ describe('Prisoners', () => {
           subjectId: prisonNumber,
         }),
       )
-      expect(res.text).not.toContain(prisonNumber)
     })
 
     test('should not found when user does not have permission', async () => {

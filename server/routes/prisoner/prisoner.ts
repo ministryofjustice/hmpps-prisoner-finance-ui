@@ -32,12 +32,13 @@ export default function routes(services: Services): Router {
     return `${capitalize(lastName)}, ${capitalize(firstName)}`
   }
 
-  prisonerRouter.use((req: Request, res: Response, next: NextFunction) => {
+  prisonerRouter.use('/:prisonNumber', (req: Request, res: Response, next: NextFunction) => {
     // Default to undefined and fallback to prisonNumber incase service unreachable
+    const prisonNumber = req.params.prisonNumber as string
     const { firstName, lastName } = res.locals.prisonerDetails ?? {}
-    const text = firstName ? formatName(firstName, lastName) : (req.params.prisonNumber as string)
+    const text = firstName ? formatName(firstName, lastName) : prisonNumber
 
-    res.locals.breadcrumbs?.addItems({ text, href: '' })
+    res.locals.breadcrumbs?.addItems({ text, href: `/prisoner/${prisonNumber}` })
     next()
   })
 

@@ -28,7 +28,8 @@ describe('breadcrumbs', () => {
     })
 
     it('it should add mutiple items to the list', () => {
-      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: '' }, { text: 'Item 2', href: '' })
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: '' })
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 2', href: '' })
       mockRes.locals.breadcrumbs.addItems({ text: 'Item 3', href: '' })
       expect(mockRes.locals.breadcrumbs.items.length).toBe(3)
       expect(mockRes.locals.breadcrumbs.items[0].text).toBe('Item 1')
@@ -47,17 +48,17 @@ describe('breadcrumbs', () => {
 
   describe('Url Builder', () => {
     it('should prepend a forward slash - / on the href', () => {
-      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: 'example' })
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: '/example' })
       expect(mockRes.locals.breadcrumbs.items[0].href).toEqual('/example')
     })
 
     it('should build href from the previous item', () => {
-      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: 'example' })
-      mockRes.locals.breadcrumbs.addItems({ text: 'Item 2', href: 'account' })
-      mockRes.locals.breadcrumbs.addItems({ text: 'Item 3', href: 'detail' })
-      expect(mockRes.locals.breadcrumbs.items[0].href).toEqual('/example')
-      expect(mockRes.locals.breadcrumbs.items[1].href).toEqual('/example/account')
-      expect(mockRes.locals.breadcrumbs.items[2].href).toEqual('/example/account/detail')
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 1', href: '/' })
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 2', href: '/account' })
+      mockRes.locals.breadcrumbs.addItems({ text: 'Item 3', href: '/detail' })
+      expect(mockRes.locals.breadcrumbs.items[0].href).toEqual('/')
+      expect(mockRes.locals.breadcrumbs.items[1].href).toEqual('/account')
+      expect(mockRes.locals.breadcrumbs.items[2].href).toEqual('/account/detail')
     })
   })
 })

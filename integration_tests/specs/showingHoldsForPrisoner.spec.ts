@@ -15,7 +15,7 @@ import { SubAccountBalanceResponse } from '../../server/interfaces/SubAccountBal
 import { PrisonerTransactionResponse } from '../../server/interfaces/PrisonerTransactionResponse'
 import { HoldTypeString } from '../../server/interfaces/HoldTypeString'
 import { resetStubs } from '../mockApis/wiremock'
-import { login } from '../testUtils'
+import { login, validateBreadcrumbs } from '../testUtils'
 
 test.describe('Show holds for prisoner', () => {
   const prisonNumber = 'A9971EC'
@@ -419,13 +419,17 @@ test.describe('Show holds for prisoner', () => {
     expect(await bottomCurrentPageA.innerText()).toBe('1')
   })
 
-  test(`Should click back button and go back to prisoner profile page`, async ({ page }) => {
+  test('should show breadcrumbs', async ({ page }) => {
     await setupGetHoldsStubs(holdsPayload)
-
     const prisonerHoldsPage = await PrisonerHoldsPage.load(page, prisonNumber)
 
-    await prisonerHoldsPage.backLink.click()
+    const breadcrumbsList = await prisonerHoldsPage.breadcrumbs.getByRole('listitem').all()
 
-    await expect(page).toHaveURL(new RegExp(`.*/prisoner/${prisonNumber}$`))
+    const expectedBreadcrumbs = [
+      { text: 'Prisoner Finance', href: '/' },
+      { text: 'Smith, John', href: `/prisoner/${prisonNumber}` },
+    ]
+
+    expect(await validateBreadcrumbs(breadcrumbsList, expectedBreadcrumbs)).toBe(true)
   })
 })

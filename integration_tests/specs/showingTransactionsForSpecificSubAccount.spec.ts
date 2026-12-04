@@ -136,14 +136,14 @@ test.describe('Showing all transactions for a specific sub account', () => {
       })
       const prisonerPrivateCashPage = await PrisonerPrivateCashPage.load(page, prisonNumber)
 
-      const breadCrumbsList = await prisonerPrivateCashPage.breadcrumbs.getByRole('listitem').all()
+      const breadcrumbsList = await prisonerPrivateCashPage.breadcrumbs.getByRole('listitem').all()
 
       const expectedBreadcrumbs = [
         { text: 'Prisoner Finance', href: '/' },
         { text: 'Smith, John', href: '/prisoner/EE1234E' },
       ]
 
-      expect(await validateBreadcrumbs(breadCrumbsList, expectedBreadcrumbs)).toBe(true)
+      expect(await validateBreadcrumbs(breadcrumbsList, expectedBreadcrumbs)).toBe(true)
     })
 
     test(`Should not have any automatically detectable WCAG A or AA violations`, async ({ page }) => {

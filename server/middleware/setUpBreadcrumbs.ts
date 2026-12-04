@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction, RequestHandler } from 'express'
 export type Breadcrumb = { href: string; text: string }
 
 class Breadcrumbs {
-  breadcrumbs: Breadcrumb[]
+  private breadcrumbs: Breadcrumb[]
 
   constructor(res: Response) {
     this.breadcrumbs = []
@@ -13,20 +13,14 @@ class Breadcrumbs {
     return this.breadcrumbs.pop()
   }
 
-  addItems(...items: Breadcrumb[]): void {
-    this.breadcrumbs.push(...items)
+  addItems(item: Breadcrumb): void {
+    const { href } = this.breadcrumbs[this.breadcrumbs.length - 1] ?? { href: '' }
+    const prevHref = href === '/' ? '' : href
+    this.breadcrumbs.push({ ...item, href: prevHref + item.href })
   }
 
   get items(): readonly Breadcrumb[] {
-    return this.breadcrumbs.map(this.getUrlBuilder())
-  }
-
-  private getUrlBuilder() {
-    let currentUrl = ''
-    return (breadcrumb: Breadcrumb) => {
-      currentUrl += `/${breadcrumb.href}`
-      return { text: breadcrumb.text, href: currentUrl }
-    }
+    return this.breadcrumbs
   }
 }
 

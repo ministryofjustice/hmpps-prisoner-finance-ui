@@ -6,7 +6,7 @@ import prisonRegisterApi from '../mockApis/prisonRegisterApi'
 import prisonApi from '../mockApis/prisonApi'
 import * as prisonerFinanceAdvancesApi from '../mockApis/prisonerFinanceAdvancesApi'
 import { resetStubs } from '../mockApis/wiremock'
-import { login } from '../testUtils'
+import { login, validateBreadcrumbs } from '../testUtils'
 import PrisonerAdvanceDetailPage from '../pages/prisonerAdvanceDetails'
 import { PrisonerAdvancePaymentsResponse } from '../../server/interfaces/PrisonerAdvancePaymentsResponse'
 import { stubGetAdvancePaymentReturnNotFound } from '../mockApis/prisonerFinanceAdvancesApi'
@@ -261,16 +261,6 @@ test.describe('Show advances for prisoner', () => {
     expect(await bottomCurrentPageA.innerText()).toBe('1')
   })
 
-  test(`Should click back button and go back to prisoner advances page`, async ({ page }) => {
-    await setupGetAdvanceDetailsStubs(advancePaymentsPayload)
-
-    const prisonerAdvancesPage = await PrisonerAdvanceDetailPage.load(page, prisonNumber, advanceId)
-
-    await prisonerAdvancesPage.backLink.click()
-
-    await expect(page).toHaveURL(new RegExp(`.*/prisoner/${prisonNumber}/advances$`))
-  })
-
   test('Should display not found page when advance does not exist', async ({ page }) => {
     await baseStubs()
 
@@ -279,5 +269,21 @@ test.describe('Show advances for prisoner', () => {
     await page.goto(`/prisoner/${prisonNumber}/advances/${advanceId}`)
 
     await PageNotFoundErrorPage.verifyOnPage(page, `/prisoner/${prisonNumber}/advances/${advanceId}`)
+  })
+
+  test('should show breadcrumbs', async ({ page }) => {
+    await setupGetAdvanceDetailsStubs(advancePaymentsPayload)
+
+    const prisonerAdvancesDetailPage = await PrisonerAdvanceDetailPage.load(page, prisonNumber, advanceId)
+
+    const breadcrumbsList = await prisonerAdvancesDetailPage.breadcrumbs.getByRole('listitem').all()
+
+    const expectedBreadcrumbs = [
+      { text: 'Prisoner Finance', href: '/' },
+      { text: 'Smith, John', href: `/prisoner/${prisonNumber}` },
+      { text: 'Advances', href: `/prisoner/${prisonNumber}/advances` },
+    ]
+
+    expect(await validateBreadcrumbs(breadcrumbsList, expectedBreadcrumbs)).toBe(true)
   })
 })

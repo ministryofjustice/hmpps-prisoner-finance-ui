@@ -27,7 +27,7 @@ export default function routes(services: Services): Router {
   })
 
   router.use((_: Request, res: Response, next: NextFunction) => {
-    res.locals.breadcrumbs?.addItems({ text: 'Prisoner Finance', href: '' })
+    res.locals.breadcrumbs?.addItems({ text: 'Prisoner Finance', href: '/' })
     next()
   })
   router.use('/prisoner', prisonerRouter(services))

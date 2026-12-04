@@ -18,7 +18,7 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
 
   readonly advancesCard: Locator
 
-  readonly breadCrumbs: Locator
+  readonly breadcrumbs: Locator
 
   private constructor(page: Page) {
     super(page)
@@ -36,7 +36,7 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
 
     this.advancesCard = page.locator('.advances-link-card')
 
-    this.breadCrumbs = page.locator('.govuk-breadcrumbs')
+    this.breadcrumbs = page.locator('.govuk-breadcrumbs')
   }
 
   static async load(page: Page, prisonNumber: string): Promise<PrisonerFinancialProfilePage> {
