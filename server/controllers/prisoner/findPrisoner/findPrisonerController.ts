@@ -70,7 +70,6 @@ class FindPrisonerController {
       matchingPrisoners: matchingPrisoners.content,
       term: parsedQueries.data.term,
       paginationItems,
-      // breadcrumbs: res.locals.breadcrumbs
     })
   }
 }
