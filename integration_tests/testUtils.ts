@@ -1,4 +1,4 @@
-import { Page, BrowserContext, Locator } from '@playwright/test'
+import { Page, BrowserContext, Locator, expect } from '@playwright/test'
 import signature from 'cookie-signature'
 import tokenVerification from './mockApis/tokenVerification'
 import hmppsAuth, { type UserToken } from './mockApis/hmppsAuth'
@@ -68,6 +68,7 @@ export const setSessionData = async (context: BrowserContext, data: Record<strin
 }
 
 export const validateBreadcrumbs = async (breadcrumbs: Locator[], expectedBreadcrumbs: Breadcrumb[]) => {
+  expect(breadcrumbs.length).toEqual(expectedBreadcrumbs.length)
   const breadcrumbsMatchedPromises = expectedBreadcrumbs.map(async ({ href, text }, i) => {
     const breadcrumb = breadcrumbs[i].getByRole('link', { name: text, exact: true })
     return (await breadcrumb.getAttribute('href')) === href
