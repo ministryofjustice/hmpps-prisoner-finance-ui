@@ -1,4 +1,5 @@
-import { Router } from 'express'
+import { Request, Response, NextFunction, Router } from 'express'
+import { capitalize } from 'lodash'
 import { Services } from '../../services'
 import { getPrisonerData, populatePrisonerDetails } from '../../middleware/populatePrisonerDetails'
 import getPrisonNames from '../../middleware/getPrisonNames'
@@ -25,13 +26,27 @@ export default function routes(services: Services): Router {
     getPrisonNames(services),
     prisonerNotFoundHandler,
   )
+  prisonerRouter.get('/:prisonNumber', prisonerProfileController(services))
+
+  function formatName(firstName: string, lastName: string): string {
+    return `${capitalize(lastName)}, ${capitalize(firstName)}`
+  }
+
+  prisonerRouter.use('/:prisonNumber', (req: Request, res: Response, next: NextFunction) => {
+    // Default to undefined and fallback to prisonNumber incase service unreachable
+    const prisonNumber = req.params.prisonNumber as string
+    const { firstName, lastName } = res.locals.prisonerDetails ?? {}
+    const text = firstName ? formatName(firstName, lastName) : prisonNumber
+
+    res.locals.breadcrumbs?.addItems({ text, href: `/prisoner/${prisonNumber}` })
+    next()
+  })
 
   prisonerRouter.use('/:prisonNumber/account', prisonerTransactionsRouter(services))
   prisonerRouter.use('/:prisonNumber', prisonerHoldsRouter(services))
   prisonerRouter.use('/:prisonNumber', prisonerAdvancesRouter(services))
   prisonerRouter.use('/:prisonNumber', prisonerSubscriptionsRouter(services))
   prisonerRouter.use('/:prisonNumber/money/credit-a-prisoner', creditAPrisonerRouter(services))
-  prisonerRouter.get('/:prisonNumber', prisonerProfileController(services))
 
   return prisonerRouter
 }

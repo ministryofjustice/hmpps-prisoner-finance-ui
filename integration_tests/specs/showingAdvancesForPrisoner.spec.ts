@@ -8,7 +8,7 @@ import prisonApi from '../mockApis/prisonApi'
 import * as prisonerFinanceAdvancesApi from '../mockApis/prisonerFinanceAdvancesApi'
 import { PrisonerAdvanceResponse } from '../../server/interfaces/PrisonerAdvanceResponse'
 import { resetStubs } from '../mockApis/wiremock'
-import { login } from '../testUtils'
+import { login, validateBreadcrumbs } from '../testUtils'
 
 test.describe('Show advances for prisoner', () => {
   const prisonNumber = 'A1234BC'
@@ -16,7 +16,7 @@ test.describe('Show advances for prisoner', () => {
   const advancesPayload: PrisonerAdvanceResponse[] = [
     {
       id: '1',
-      prisonNumber: 'AB123XZ',
+      prisonNumber,
       legacyPaymentProfileId: 11,
       createdOn: '2026-03-10T10:48:28.094Z',
       createdBy: 'TEST',
@@ -33,7 +33,7 @@ test.describe('Show advances for prisoner', () => {
     },
     {
       id: '2',
-      prisonNumber: 'AB123XZ',
+      prisonNumber,
       legacyPaymentProfileId: 13,
       createdOn: '2026-04-10T10:48:28.094Z',
       createdBy: 'Billy',
@@ -50,7 +50,7 @@ test.describe('Show advances for prisoner', () => {
     },
     {
       id: '3',
-      prisonNumber: 'AB123XZ',
+      prisonNumber,
       legacyPaymentProfileId: 14,
       createdOn: '2026-05-10T10:48:28.094Z',
       createdBy: 'TEST',
@@ -67,7 +67,7 @@ test.describe('Show advances for prisoner', () => {
     },
     {
       id: '4',
-      prisonNumber: 'AB123XZ',
+      prisonNumber,
       legacyPaymentProfileId: 18,
       createdOn: '2026-06-10T10:48:28.094Z',
       createdBy: 'TEST',
@@ -84,7 +84,7 @@ test.describe('Show advances for prisoner', () => {
     },
     {
       id: '5',
-      prisonNumber: 'AB123XZ',
+      prisonNumber,
       legacyPaymentProfileId: 19,
       createdOn: '2026-07-10T10:48:28.094Z',
       createdBy: 'TEST',
@@ -330,13 +330,18 @@ test.describe('Show advances for prisoner', () => {
     expect(await bottomCurrentPageA.innerText()).toBe('1')
   })
 
-  test(`Should click back button and go back to prisoner profile page`, async ({ page }) => {
+  test('should show breadcrumbs', async ({ page }) => {
     await setupGetAdvancesStubs(advancesPayload)
 
     const prisonerAdvancesPage = await PrisonerAdvancesPage.load(page, prisonNumber)
 
-    await prisonerAdvancesPage.backLink.click()
+    const breadcrumbsList = await prisonerAdvancesPage.breadcrumbs.getByRole('listitem').all()
 
-    await expect(page).toHaveURL(new RegExp(`.*/prisoner/${prisonNumber}$`))
+    const expectedBreadcrumbs = [
+      { text: 'Prisoner Finance', href: '/' },
+      { text: 'Smith, John', href: `/prisoner/${prisonNumber}` },
+    ]
+
+    expect(await validateBreadcrumbs(breadcrumbsList, expectedBreadcrumbs)).toBe(true)
   })
 })

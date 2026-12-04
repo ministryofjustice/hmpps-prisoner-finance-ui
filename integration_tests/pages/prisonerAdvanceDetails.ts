@@ -24,6 +24,8 @@ export default class PrisonerAdvanceDetailPage extends AbstractPage {
 
   readonly advanceStatus: Locator
 
+  readonly breadcrumbs: Locator
+
   private constructor(page: Page, headerText: string) {
     super(page)
     this.heading = page.getByRole('heading', { name: headerText, exact: true })
@@ -36,6 +38,8 @@ export default class PrisonerAdvanceDetailPage extends AbstractPage {
     this.advancePaymentsList = page.locator('.advance-payments-list__advance-payments')
     this.topPagination = page.getByRole('navigation', { name: 'Pagination' }).nth(0)
     this.bottomPagination = page.getByRole('navigation', { name: 'Pagination' }).nth(1)
+
+    this.breadcrumbs = page.locator('.govuk-breadcrumbs')
 
     this.thisAdvanceBalanceCard = page
       .locator('.hmpps-balance-card')

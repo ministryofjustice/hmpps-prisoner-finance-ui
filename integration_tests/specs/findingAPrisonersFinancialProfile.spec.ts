@@ -326,4 +326,19 @@ test.describe('Finding a prisoners financial profile', () => {
     expect(await bottomCurrentPageA.getAttribute('aria-current')).toBe('page')
     expect(await bottomCurrentPageA.innerText()).toBe('9')
   })
+
+  test('should show breadcrumbs', async ({ page }) => {
+    const findPrisonerPage = await FindPrisonerPage.load(page)
+
+    const breadcrumbsList = await findPrisonerPage.breadcrumbs.getByRole('listitem').all()
+
+    expect(breadcrumbsList.length).toBe(1)
+
+    const prisonerFinanceBreadcrumbs = findPrisonerPage.breadcrumbs.getByRole('link', {
+      name: 'Prisoner Finance',
+      exact: true,
+    })
+
+    expect(await prisonerFinanceBreadcrumbs.getAttribute('href')).toBe('/')
+  })
 })

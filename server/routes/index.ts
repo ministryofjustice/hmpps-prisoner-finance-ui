@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Request, Response, NextFunction, Router } from 'express'
 import type { Services } from '../services'
 import { AuditPage } from '../services/auditService'
 import prisonerRouter from './prisoner/prisoner'
@@ -26,6 +26,10 @@ export default function routes(services: Services): Router {
     res.render('pages/index', { grantBonusToPrisonersEnabled: grantBonusEnabled })
   })
 
+  router.use((_: Request, res: Response, next: NextFunction) => {
+    res.locals.breadcrumbs?.addItems({ text: 'Prisoner Finance', href: '/' })
+    next()
+  })
   router.use('/prisoner', prisonerRouter(services))
   router.use('/grant-bonus-to-prisoners', grantBonusRouter(services))
 

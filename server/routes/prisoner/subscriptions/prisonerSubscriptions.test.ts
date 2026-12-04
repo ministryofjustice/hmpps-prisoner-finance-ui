@@ -136,7 +136,6 @@ describe('Prisoners', () => {
         subjectId: prisonNumber,
       }),
     )
-    expect(res.text).not.toContain(prisonNumber)
   }
 
   const verifyPageHandlesNotFoundOnPrisonerMoneyPermissionFalse = async (url: string) => {

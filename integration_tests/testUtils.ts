@@ -1,4 +1,4 @@
-import { Page, BrowserContext } from '@playwright/test'
+import { Page, BrowserContext, Locator, expect } from '@playwright/test'
 import signature from 'cookie-signature'
 import tokenVerification from './mockApis/tokenVerification'
 import hmppsAuth, { type UserToken } from './mockApis/hmppsAuth'
@@ -7,6 +7,7 @@ import prisonApi from './mockApis/prisonApi'
 import componentsApi from './mockApis/componentsApi'
 import config from '../server/config'
 import { createRedisClient, RedisClient } from '../server/data/redisClient'
+import { Breadcrumb } from '../server/middleware/setUpBreadcrumbs'
 
 export { resetStubs }
 
@@ -64,4 +65,14 @@ export const setSessionData = async (context: BrowserContext, data: Record<strin
   const unsignedCookie = unsignCookie(cookies[0].value)
   const client = await getRedisClient()
   await client.set(unsignedCookie as string, JSON.stringify(data))
+}
+
+export const validateBreadcrumbs = async (breadcrumbs: Locator[], expectedBreadcrumbs: Breadcrumb[]) => {
+  expect(breadcrumbs.length).toEqual(expectedBreadcrumbs.length)
+  const breadcrumbsMatchedPromises = expectedBreadcrumbs.map(async ({ href, text }, i) => {
+    const breadcrumb = breadcrumbs[i].getByRole('link', { name: text, exact: true })
+    return (await breadcrumb.getAttribute('href')) === href
+  })
+  const breadcrumbsMatched = await Promise.all(breadcrumbsMatchedPromises)
+  return breadcrumbsMatched.every(matched => matched)
 }

@@ -14,6 +14,8 @@ export default class FindPrisonerPage extends AbstractPage {
 
   readonly bottomPagination: Locator
 
+  readonly breadcrumbs: Locator
+
   private constructor(page: Page) {
     super(page)
     this.heading = page.getByRole('heading', { name: 'View prisoner finances', exact: true })
@@ -24,6 +26,7 @@ export default class FindPrisonerPage extends AbstractPage {
     this.errorMessage = page.locator('#term-error')
     this.topPagination = page.locator('.top-pagination')
     this.bottomPagination = page.locator('.bottom-pagination')
+    this.breadcrumbs = page.locator('.govuk-breadcrumbs')
   }
 
   static async load(page: Page): Promise<FindPrisonerPage> {

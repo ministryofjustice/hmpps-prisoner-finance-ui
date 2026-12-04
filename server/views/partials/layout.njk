@@ -36,7 +36,7 @@
     </div>
   {%- endif -%}
 
-  {%- if showBreadcrumbs and breadcrumbs and(not backUrl) -%}
+  {%- if breadcrumbs and(not backUrl) -%}
     <div class="govuk-!-display-none-print">
       <div>
         {{ govukBreadcrumbs({ items: breadcrumbs.items }) }}
