@@ -33,7 +33,6 @@ class FindPrisonerController {
       res.render('pages/prisoner/find/find', {
         currentCaseload: currentCaseload.description,
         ...formatSearchFilterValidationErrors(parsedQueries.error),
-        // breadcrumbs: res.locals.breadcrumbs
       })
       return
     }
@@ -41,7 +40,6 @@ class FindPrisonerController {
     if (!parsedQueries.data.term) {
       res.render('pages/prisoner/find/find', {
         currentCaseload: currentCaseload.description,
-        // breadcrumbs: res.locals.breadcrumbs
       })
       return
     }
