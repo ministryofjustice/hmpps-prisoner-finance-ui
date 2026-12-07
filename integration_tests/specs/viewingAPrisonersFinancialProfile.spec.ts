@@ -375,7 +375,6 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
-     
     }
     test(`Spends account should have zero balance if not created`, async ({ page }) => {
       await setupStubsForMissingAccounts()
