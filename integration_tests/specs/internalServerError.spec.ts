@@ -18,8 +18,8 @@ test.describe('Internal server error', () => {
 
     await prisonerSearchApi.stubGetPrisoner(prisonNumber)
     await prisonApi.stubGetPrisonerImage()
-    await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
-    await prisonerFinanceApi.stubGetPrisonerTransactionsInternalServerError(prisonNumber)
+    await prisonerFinanceApi.stubGetAccountBalance(prisonNumber)
+    await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceServerError(prisonNumber)
     await prisonRegisterApi.stubGetPrisonNames()
   })
 

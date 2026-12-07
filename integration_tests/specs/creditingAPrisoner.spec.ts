@@ -37,7 +37,7 @@ test.describe('Crediting a prisoner', () => {
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
 
-      await prisonerFinanceApi.stubGetPrisonerAccountByReference(prisonNumber, [
+      await prisonerFinanceApi.stubGetAccountByReference(prisonNumber, [
         {
           id: 'TESTSUBUUID1',
           reference: prisonerSubAccountReference,
@@ -47,15 +47,19 @@ test.describe('Crediting a prisoner', () => {
         },
       ])
 
-      await prisonerFinanceApi.stubGetPrisonAccountByReference('LEI', [
-        {
-          id: 'TESTSUBUUID1',
-          reference: prisonSubAccountReference,
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-      ])
+      await prisonerFinanceApi.stubGetAccountByReference(
+        'LEI',
+        [
+          {
+            id: 'TESTSUBUUID1',
+            reference: prisonSubAccountReference,
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+        ],
+        prisonerFinanceApi.defaultPrisonAccountResponse,
+      )
 
       transactionId = await prisonerFinanceApi.stubPostTransaction({
         creditSubAccountId: 'TESTSUBUUID1',
@@ -114,7 +118,7 @@ test.describe('Crediting a prisoner', () => {
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(previousPrisonNumber, [])
 
-      await prisonerFinanceApi.stubGetPrisonerAccountByReference(previousPrisonNumber, [
+      await prisonerFinanceApi.stubGetAccountByReference(previousPrisonNumber, [
         {
           id: 'TESTSUBUUID1',
           reference: prisonerSubAccountReference,
@@ -152,7 +156,7 @@ test.describe('Crediting a prisoner', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
 
-      await prisonerFinanceApi.stubGetPrisonerAccountByReference(prisonNumber, [
+      await prisonerFinanceApi.stubGetAccountByReference(prisonNumber, [
         {
           id: 'TESTSUBUUID2',
           reference: prisonerSubAccountReference,
@@ -176,15 +180,19 @@ test.describe('Crediting a prisoner', () => {
         },
       ])
 
-      await prisonerFinanceApi.stubGetPrisonAccountByReference('LEI', [
-        {
-          id: 'TESTSUBUUID1',
-          reference: prisonSubAccountReference,
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-      ])
+      await prisonerFinanceApi.stubGetAccountByReference(
+        'LEI',
+        [
+          {
+            id: 'TESTSUBUUID1',
+            reference: prisonSubAccountReference,
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+        ],
+        prisonerFinanceApi.defaultPrisonAccountResponse,
+      )
     })
 
     test('Can see all the available sub account options', async ({ page }) => {
@@ -242,7 +250,7 @@ test.describe('Crediting a prisoner', () => {
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
 
-      await prisonerFinanceApi.stubGetPrisonerAccountByReference(prisonNumber, [
+      await prisonerFinanceApi.stubGetAccountByReference(prisonNumber, [
         {
           id: 'TESTSUBUUID1',
           reference: prisonerSubAccountReference,
@@ -252,29 +260,33 @@ test.describe('Crediting a prisoner', () => {
         },
       ])
 
-      await prisonerFinanceApi.stubGetPrisonAccountByReference('LEI', [
-        {
-          id: 'TESTSUBUUID1',
-          reference: prisonSubAccountReference,
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-        {
-          id: 'TESTSUBUUID2',
-          reference: '2002:WONT',
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-        {
-          id: 'TESTSUBUUID3',
-          reference: '2003:SHANT',
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-      ])
+      await prisonerFinanceApi.stubGetAccountByReference(
+        'LEI',
+        [
+          {
+            id: 'TESTSUBUUID1',
+            reference: prisonSubAccountReference,
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+          {
+            id: 'TESTSUBUUID2',
+            reference: '2002:WONT',
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+          {
+            id: 'TESTSUBUUID3',
+            reference: '2003:SHANT',
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+        ],
+        prisonerFinanceApi.defaultPrisonAccountResponse,
+      )
     })
 
     test('Can see all the available sub account options', async ({ page }) => {
@@ -353,7 +365,7 @@ test.describe('Crediting a prisoner', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
 
-      await prisonerFinanceApi.stubGetPrisonerAccountByReference(prisonNumber, [
+      await prisonerFinanceApi.stubGetAccountByReference(prisonNumber, [
         {
           id: 'TESTSUBUUID1',
           reference: prisonerSubAccountReference,
@@ -363,15 +375,19 @@ test.describe('Crediting a prisoner', () => {
         },
       ])
 
-      await prisonerFinanceApi.stubGetPrisonAccountByReference('LEI', [
-        {
-          id: 'TESTSUBUUID1',
-          reference: prisonSubAccountReference,
-          createdAt: '',
-          createdBy: '',
-          parentAccountId: 'TESTUUID',
-        },
-      ])
+      await prisonerFinanceApi.stubGetAccountByReference(
+        'LEI',
+        [
+          {
+            id: 'TESTSUBUUID1',
+            reference: prisonSubAccountReference,
+            createdAt: '',
+            createdBy: '',
+            parentAccountId: 'TESTUUID',
+          },
+        ],
+        prisonerFinanceApi.defaultPrisonAccountResponse,
+      )
     })
 
     test('Can enter an amount to credit to the prisoner', async ({ page }) => {

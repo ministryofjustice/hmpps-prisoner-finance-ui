@@ -28,7 +28,7 @@ export const stubPing = () =>
   })
 
 export const stubGetPrisonerTransactionsByPrisonNumber = (
-  prisonNumber: string,
+  accountReference: string,
   transactions: PrisonerTransactionResponse[],
   options?: {
     startDate?: string
@@ -44,7 +44,7 @@ export const stubGetPrisonerTransactionsByPrisonNumber = (
   stubFor({
     request: {
       method: 'GET',
-      urlPathPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/transactions`,
+      urlPathPattern: `${API_PREFIX}/accounts/${accountReference}/money/transactions`,
       queryParameters: {
         pageNumber: options && options.pageNumber ? { equalTo: options.pageNumber } : { equalTo: '1' },
         pageSize: options && options.pageSize ? { equalTo: options.pageSize } : { equalTo: '25' },
@@ -71,8 +71,8 @@ export const stubGetPrisonerTransactionsByPrisonNumber = (
     },
   })
 
-export const stubGetPagedPrisonerTransactionsByPrisonNumber = (
-  prisonNumber: string,
+export const stubGetPagedAccountTransactionsByReference = (
+  accountReference: string,
   transactions: PrisonerTransactionResponse[],
   pageNumber: number,
   options?: {
@@ -88,7 +88,7 @@ export const stubGetPagedPrisonerTransactionsByPrisonNumber = (
   stubFor({
     request: {
       method: 'GET',
-      urlPathPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/transactions`,
+      urlPathPattern: `${API_PREFIX}/accounts/${accountReference}/money/transactions`,
       queryParameters: {
         pageNumber: options && options.pageNumber ? { equalTo: options.pageNumber } : { equalTo: '1' },
         pageSize: options && options.pageSize ? { equalTo: options.pageSize } : { equalTo: '25' },
@@ -114,8 +114,8 @@ export const stubGetPagedPrisonerTransactionsByPrisonNumber = (
     },
   })
 
-export const stubGetPrisonerTransactionsByPrisonNumberReturnsPageOutOfBound = (
-  prisonNumber: string,
+export const stubGetPagedAccountTransactionsByReferenceReturnsPageOutOfBound = (
+  accountReference: string,
   options?: {
     pageNumber?: string
     pageSize?: string
@@ -124,7 +124,7 @@ export const stubGetPrisonerTransactionsByPrisonNumberReturnsPageOutOfBound = (
   stubFor({
     request: {
       method: 'GET',
-      urlPathPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/transactions`,
+      urlPathPattern: `${API_PREFIX}/accounts/${accountReference}/money/transactions`,
       queryParameters: {
         pageNumber: options && options.pageNumber ? { equalTo: options.pageNumber } : { equalTo: '1' },
         pageSize: options && options.pageSize ? { equalTo: options.pageSize } : { equalTo: '25' },
@@ -143,11 +143,11 @@ export const stubGetPrisonerTransactionsByPrisonNumberReturnsPageOutOfBound = (
     },
   })
 
-export const stubGetPrisonerTransactionsByPrisonNumberNotFound = (prisonNumber: string) =>
+export const stubGetPagedAccountTransactionsByReferenceNotFound = (accountReference: string) =>
   stubFor({
     request: {
       method: 'GET',
-      urlPathPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/transactions`,
+      urlPathPattern: `${API_PREFIX}/accounts/${accountReference}/money/transactions`,
       queryParameters: {
         pageNumber: { equalTo: '1' },
         pageSize: { equalTo: '25' },
@@ -166,11 +166,11 @@ export const stubGetPrisonerTransactionsByPrisonNumberNotFound = (prisonNumber: 
     },
   })
 
-export const stubGetPrisonerTransactionsInternalServerError = (prisonNumber: string) =>
+export const stubGetPagedAccountTransactionsByReferenceServerError = (accountReference: string) =>
   stubFor({
     request: {
       method: 'GET',
-      urlPathPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/transactions`,
+      urlPathPattern: `${API_PREFIX}/accounts/${accountReference}/money/transactions`,
       queryParameters: {
         pageNumber: { equalTo: '1' },
         pageSize: { equalTo: '25' },
@@ -194,14 +194,14 @@ const deafultAccountBalanceResponse: AccountBalanceResponse = {
   balanceDateTime: '',
   amount: 0,
 }
-export const stubGetPrisonerAccountBalance = (
-  prisonNumber: string,
+export const stubGetAccountBalance = (
+  accountReference: string,
   payload: AccountBalanceResponse = deafultAccountBalanceResponse,
 ) =>
   stubFor({
     request: {
       method: 'GET',
-      urlPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/balance`,
+      urlPattern: `${API_PREFIX}/accounts/${accountReference}/money/balance`,
     },
     response: {
       status: 200,
@@ -210,20 +210,20 @@ export const stubGetPrisonerAccountBalance = (
     },
   })
 
-const deafultSubAccountBalanceResponse: SubAccountBalanceResponse = {
+const defaultSubAccountBalanceResponse: SubAccountBalanceResponse = {
   subAccountId: '',
   balanceDateTime: '',
   amount: 0,
 }
-export const stubGetPrisonerSubAccountBalance = (
-  prisonNumber: string,
+export const stubGetSubAccountBalance = (
+  accountReference: string,
   subAccountRef: string,
-  payload: SubAccountBalanceResponse = deafultSubAccountBalanceResponse,
+  payload: SubAccountBalanceResponse = defaultSubAccountBalanceResponse,
 ) =>
   stubFor({
     request: {
       method: 'GET',
-      urlPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/balance/${subAccountRef}`,
+      urlPattern: `${API_PREFIX}/accounts/${accountReference}/money/balance/${subAccountRef}`,
     },
     response: {
       status: 200,
@@ -232,11 +232,11 @@ export const stubGetPrisonerSubAccountBalance = (
     },
   })
 
-export const stubGetPrisonerSubAccountBalanceNotFound = (prisonNumber: string, subAccountRef: string) =>
+export const stubGetSubAccountBalanceNotFound = (accountReference: string, subAccountRef: string) =>
   stubFor({
     request: {
       method: 'GET',
-      urlPattern: `${API_PREFIX}/prisoners/${prisonNumber}/money/balance/${subAccountRef}`,
+      urlPattern: `${API_PREFIX}/accounts/${accountReference}/money/balance/${subAccountRef}`,
     },
     response: {
       status: 404,
@@ -282,27 +282,27 @@ const defaultAccountResponse: AccountResponse = {
   ],
 }
 
-export const stubGetPrisonerAccountByReference = (
-  prisonNumber: string = 'FAKE1234',
+export const stubGetAccountByReference = (
+  accountReference: string = 'FAKE1234',
   subAccounts: SubAccountResponse[] = defaultAccountResponse.subAccounts,
   payload: AccountResponse = defaultAccountResponse,
 ): SuperAgentRequest =>
   stubFor({
     request: {
       method: 'GET',
-      urlPattern: `${API_PREFIX}/accounts/${prisonNumber}`,
+      urlPattern: `${API_PREFIX}/accounts/${accountReference}`,
     },
     response: {
       status: 200,
       headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-      jsonBody: { ...payload, reference: prisonNumber, subAccounts } as AccountResponse,
+      jsonBody: { ...payload, reference: accountReference, subAccounts } as AccountResponse,
     },
   })
 
-const deafultPrisonAccountResponseReference = 'LEI'
-const defaultPrisonAccountResponse: AccountResponse = {
+const deafultAccountResponseReference = 'LEI'
+export const defaultPrisonAccountResponse: AccountResponse = {
   id: 'TESTUUID',
-  reference: deafultPrisonAccountResponseReference,
+  reference: deafultAccountResponseReference,
   createdAt: '',
   createdBy: '',
   type: 'PRISON',
@@ -330,22 +330,6 @@ const defaultPrisonAccountResponse: AccountResponse = {
     },
   ],
 }
-export const stubGetPrisonAccountByReference = (
-  prisonId: string = deafultPrisonAccountResponseReference,
-  subAccounts: SubAccountResponse[] = defaultPrisonAccountResponse.subAccounts,
-  payload: AccountResponse = defaultPrisonAccountResponse,
-): SuperAgentRequest =>
-  stubFor({
-    request: {
-      method: 'GET',
-      urlPattern: `${API_PREFIX}/accounts/${prisonId}`,
-    },
-    response: {
-      status: 200,
-      headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-      jsonBody: { ...payload, reference: prisonId, subAccounts } as AccountResponse,
-    },
-  })
 
 const defaultTransactionId = 'end-to-end-test-transaction-id'
 const defaultCreatedTransactionResponse: CreatedTransactionResponse = {

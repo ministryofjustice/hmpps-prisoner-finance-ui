@@ -80,7 +80,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
 
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, 'CASH')
 
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH')
 
       const prisonerPrivateCashPage = await PrisonerPrivateCashPage.load(page, prisonNumber)
 
@@ -100,7 +100,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
         subAccountReference: 'CASH',
       })
       await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', {
         subAccountId: '123456',
         balanceDateTime: '12:34:56',
         amount: 1234,
@@ -129,7 +129,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
         subAccountReference: 'CASH',
       })
       await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', {
         subAccountId: '123456',
         balanceDateTime: '12:34:56',
         amount: 1234,
@@ -154,7 +154,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload, {
         subAccountReference: 'CASH',
       })
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH')
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, 'CASH')
 
       await PrisonerPrivateCashPage.load(page, prisonNumber)
@@ -190,8 +190,8 @@ test.describe('Showing all transactions for a specific sub account', () => {
     test.beforeAll(async () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumberNotFound(prisonNumber)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceNotFound(prisonNumber)
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH')
       await prisonRegisterApi.stubGetPrisonNames()
     })
 
@@ -244,8 +244,8 @@ test.describe('Showing all transactions for a specific sub account', () => {
 
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH')
-      await prisonerFinanceApi.stubGetPrisonerTransactionsInternalServerError(prisonNumber)
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceServerError(prisonNumber)
       await prisonRegisterApi.stubGetPrisonNames()
 
       await page.goto(`/prisoner/${prisonNumber}/account/private-cash`)
@@ -257,8 +257,8 @@ test.describe('Showing all transactions for a specific sub account', () => {
 
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH')
-      await prisonerFinanceApi.stubGetPrisonerTransactionsInternalServerError(prisonNumber)
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceServerError(prisonNumber)
       await prisonRegisterApi.stubGetPrisonNames()
 
       await page.goto(`/prisoner/${prisonNumber}/account/private-cash`)
@@ -296,7 +296,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
       })
 
       await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
+      await prisonerFinanceApi.stubGetAccountBalance(prisonNumber)
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, 'CASH')
 
       const prisonerPrivateCashPage = await PrisonerPrivateCashPage.load(page, prisonNumber)
@@ -324,7 +324,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
         subAccountReference: 'CASH',
       })
       await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
+      await prisonerFinanceApi.stubGetAccountBalance(prisonNumber)
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, 'CASH')
@@ -350,7 +350,7 @@ test.describe('Showing all transactions for a specific sub account', () => {
       })
 
       await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
+      await prisonerFinanceApi.stubGetAccountBalance(prisonNumber)
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, 'CASH')
 
       const prisonerPrivateCashPage = await PrisonerPrivateCashPage.load(page, prisonNumber)

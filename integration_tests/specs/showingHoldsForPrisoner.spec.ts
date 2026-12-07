@@ -178,9 +178,9 @@ test.describe('Show holds for prisoner', () => {
     await prisonApi.stubGetPrisonerImage()
     await prisonRegisterApi.stubGetPrisonNames()
     await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload)
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
     await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
     await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
   }

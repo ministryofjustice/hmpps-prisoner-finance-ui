@@ -183,8 +183,8 @@ describe('Prisoners', () => {
 
   describe('/prisoner/:prisonNumber', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(emptyPageTransactionsResponse)
-      prisonerFinanceService.getSubAccountBalances.mockResolvedValue({
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
+      prisonerFinanceService.getPrisonerSubAccountBalances.mockResolvedValue({
         SPENDS: { subAccountId: '', balanceDateTime: '', amount: 1 },
         CASH: { subAccountId: '', balanceDateTime: '', amount: 1 },
         SAVINGS: { subAccountId: '', balanceDateTime: '', amount: 1 },
@@ -217,7 +217,7 @@ describe('Prisoners', () => {
 
     it('should handle API errors (e.g. 404 Not Found)', async () => {
       const error = Object.assign(new Error('Not Found'), { data: { status: 404, userMessage: 'Not Found' } })
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockRejectedValue(error)
+      prisonerFinanceService.getAccountTransactionsByReference.mockRejectedValue(error)
       const res = await request(app).get(`/prisoner/${prisonNumber}`).expect(404)
       expect(res.text).toContain('not found')
       expect(res.text).toContain('If you typed the web address, check it is correct.')
@@ -225,7 +225,7 @@ describe('Prisoners', () => {
 
     it('should handle API errors (e.g. 500)', async () => {
       const error = Object.assign(new Error('GL error'), { data: { status: 500, userMessage: 'GL Error' } })
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockRejectedValue(error)
+      prisonerFinanceService.getAccountTransactionsByReference.mockRejectedValue(error)
       const res = await request(app).get(`/prisoner/${prisonNumber}`).expect(500)
       expect(res.text).toContain('Sorry, there is a problem with the service')
 
@@ -259,7 +259,7 @@ describe('Prisoners', () => {
 
       expect(response.status).toBe(404)
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).not.toHaveBeenCalled()
+      expect(prisonerFinanceService.getAccountTransactionsByReference).not.toHaveBeenCalled()
     })
   })
 })

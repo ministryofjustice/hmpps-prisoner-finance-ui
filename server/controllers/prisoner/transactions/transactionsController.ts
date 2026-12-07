@@ -47,7 +47,7 @@ class TransactionsController {
       }
 
       const [transactionPage, accountBalance] = await this.services.prisonerFinanceService.getTransactionPage({
-        prisonNumber,
+        accountReference: prisonNumber,
         subAccountReference: subAccount,
         page,
         pageSize: config.defaultPageSize,
@@ -137,8 +137,8 @@ class TransactionsController {
       subjectId: prisonNumber,
     })
 
-    const transactions = await this.services.prisonerFinanceService.getPrisonerTransactionsByPrisonNumber({
-      prisonNumber,
+    const transactions = await this.services.prisonerFinanceService.getAccountTransactionsByReference({
+      accountReference: prisonNumber,
       subAccountReference: subAccount,
       page: '1',
       pageSize: '999999',
@@ -205,8 +205,8 @@ class TransactionsController {
       subjectId: prisonNumber,
     })
 
-    const transactions = await this.services.prisonerFinanceService.getPrisonerTransactionsByPrisonNumber({
-      prisonNumber,
+    const transactions = await this.services.prisonerFinanceService.getAccountTransactionsByReference({
+      accountReference: prisonNumber,
       subAccountReference: subAccount,
       page: '1',
       pageSize: '999999',
