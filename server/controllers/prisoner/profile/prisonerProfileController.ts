@@ -19,12 +19,12 @@ class PrisonerController {
       })
 
       const [transactions, subAccountBalances, holdBalance, advancesBalances] = await Promise.all([
-        this.services.prisonerFinanceService.getPrisonerTransactionsByPrisonNumber({
-          prisonNumber,
+        this.services.prisonerFinanceService.getAccountTransactionsByReference({
+          accountReference: prisonNumber,
           page: '1',
           pageSize: config.defaultPageSize,
         }),
-        this.services.prisonerFinanceService.getSubAccountBalances(prisonNumber),
+        this.services.prisonerFinanceService.getPrisonerSubAccountBalances(prisonNumber),
         this.services.prisonerFinanceHoldsService.getHoldsBalance(prisonNumber),
         this.services.prisonerFinanceAdvancesService.getAdvancesBalances(prisonNumber),
       ])

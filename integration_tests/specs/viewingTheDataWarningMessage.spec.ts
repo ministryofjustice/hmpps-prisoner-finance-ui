@@ -24,9 +24,9 @@ const zeroSubAccountBalance = { subAccountId: '', balanceDateTime: '', amount: 0
 const stubPrisonerProfile = async () => {
   await prisonerSearchApi.stubGetPrisoner(prisonNumber)
   await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, emptyTransactions)
-  await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', zeroSubAccountBalance)
-  await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', zeroSubAccountBalance)
-  await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', zeroSubAccountBalance)
+  await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', zeroSubAccountBalance)
+  await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', zeroSubAccountBalance)
+  await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', zeroSubAccountBalance)
   await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
   await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
   await prisonRegisterApi.stubGetPrisonNames()
@@ -39,9 +39,9 @@ const stubTransactions = async (subAccountReference: string) => {
   })
   await prisonRegisterApi.stubGetPrisonNames()
   if (subAccountReference) {
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, subAccountReference, zeroSubAccountBalance)
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, subAccountReference, zeroSubAccountBalance)
   } else {
-    await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber, zeroBalance)
+    await prisonerFinanceApi.stubGetAccountBalance(prisonNumber, zeroBalance)
   }
 }
 

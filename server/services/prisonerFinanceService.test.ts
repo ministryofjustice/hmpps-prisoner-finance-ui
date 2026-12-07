@@ -27,9 +27,9 @@ describe('AuditHistoryService', () => {
     isLastPage: true,
   }
 
-  describe('getPrisonerTransactionsByPrisonNumber', () => {
+  describe('getAccountTransactionsByReference', () => {
     it('should call the API client', async () => {
-      apiClient.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(emptyPageTransactionsResponse)
+      apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
 
       const prisonNumber = 'A1234BC'
       const subAccountReference = 'ABC'
@@ -40,8 +40,8 @@ describe('AuditHistoryService', () => {
       const credit = 'false'
       const description = 'desc'
 
-      await service.getPrisonerTransactionsByPrisonNumber({
-        prisonNumber,
+      await service.getAccountTransactionsByReference({
+        accountReference: prisonNumber,
         subAccountReference,
         page,
         pageSize: '25',
@@ -52,8 +52,8 @@ describe('AuditHistoryService', () => {
         description,
       })
 
-      expect(apiClient.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(apiClient.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         subAccountReference,
         page,
         pageSize: '25',
@@ -85,7 +85,7 @@ describe('AuditHistoryService', () => {
     it('should return balances for all three sub-accounts on success', async () => {
       apiClient.getSubAccountBalance.mockResolvedValue(mockBalance)
 
-      const result = await service.getSubAccountBalances(prisonNumber)
+      const result = await service.getPrisonerSubAccountBalances(prisonNumber)
 
       expect(apiClient.getSubAccountBalance).toHaveBeenCalledTimes(3)
       expect(apiClient.getSubAccountBalance).toHaveBeenCalledWith(prisonNumber, 'SPENDS')
@@ -134,7 +134,7 @@ describe('AuditHistoryService', () => {
     it('should call both getTransactions and getBalance when there are no validation errors', async () => {
       const mockResponse = { accountId: '0000-0000-0000-0001', amount: 100.5, balanceDateTime: '2023-01-01' }
       apiClient.getAccountBalance.mockResolvedValue(mockResponse)
-      apiClient.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(emptyPageTransactionsResponse)
+      apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
 
       const prisonNumber = 'A1234BC'
       const startDate = '10/10/2010'
@@ -143,7 +143,7 @@ describe('AuditHistoryService', () => {
       const description = 'Mars Bar'
 
       const result = await service.getTransactionPage({
-        prisonNumber,
+        accountReference: prisonNumber,
         page,
         pageSize: '25',
         startDate,
@@ -153,8 +153,8 @@ describe('AuditHistoryService', () => {
       })
 
       expect(apiClient.getAccountBalance).toHaveBeenCalledWith('A1234BC')
-      expect(apiClient.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(apiClient.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page,
         pageSize: '25',
         startDate,
@@ -168,7 +168,7 @@ describe('AuditHistoryService', () => {
     it('should only call getBalance when there are validation errors', async () => {
       const mockResponse = { accountId: '0000-0000-0000-0001', amount: 100.5, balanceDateTime: '2023-01-01' }
       apiClient.getAccountBalance.mockResolvedValue(mockResponse)
-      apiClient.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(emptyPageTransactionsResponse)
+      apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
 
       const prisonNumber = 'A1234BC'
       const startDate = '10/10/2010'
@@ -176,7 +176,7 @@ describe('AuditHistoryService', () => {
       const page = '1'
 
       const result = await service.getTransactionPage({
-        prisonNumber,
+        accountReference: prisonNumber,
         page,
         pageSize: '25',
         startDate,
@@ -185,7 +185,7 @@ describe('AuditHistoryService', () => {
       })
 
       expect(apiClient.getAccountBalance).toHaveBeenCalledWith('A1234BC')
-      expect(apiClient.getPrisonerTransactionsByPrisonNumber).not.toHaveBeenCalled()
+      expect(apiClient.getAccountTransactionsByReference).not.toHaveBeenCalled()
 
       expect(result).toEqual([emptyPageTransactionsResponse, mockResponse])
     })

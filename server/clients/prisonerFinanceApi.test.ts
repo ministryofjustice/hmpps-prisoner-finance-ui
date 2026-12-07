@@ -24,7 +24,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
 
   describe('getTransactionByPrisonNumber', () => {
     it('should call the API with the correct prisonNumber', async () => {
-      const prisonNumber = 'ABC123AC'
+      const accountReference = 'ABC123AC'
       const expectedResponse: Array<PrisonerTransactionResponse> = [
         {
           date: '2026-03-10T10:43:28.094Z',
@@ -41,12 +41,12 @@ describe('PrisonerFinanceSyncApiClient', () => {
 
       const getSpy = jest.spyOn(client, 'get').mockResolvedValue(expectedResponse)
 
-      const response = await client.getPrisonerTransactionsByPrisonNumber({ prisonNumber, page: '1', pageSize: '25' })
+      const response = await client.getAccountTransactionsByReference({ accountReference, page: '1', pageSize: '25' })
 
       expect(response).toEqual(expectedResponse)
       expect(getSpy).toHaveBeenCalledWith(
         {
-          path: `/prisoners/${prisonNumber}/money/transactions`,
+          path: `/accounts/${accountReference}/money/transactions`,
           query: { pageNumber: '1', pageSize: '25' },
         },
         {
@@ -74,7 +74,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
     ])(
       'Should  call the api when $case',
       async ({ startDate, startDateIso, endDate, endDateIso, debit, credit, description }) => {
-        const prisonNumber = 'ABC123AC'
+        const accountReference = 'ABC123AC'
         const expectedResponse: Array<PrisonerTransactionResponse> = [
           {
             date: '2026-03-10T10:43:28.094Z',
@@ -91,8 +91,8 @@ describe('PrisonerFinanceSyncApiClient', () => {
 
         const getSpy = jest.spyOn(client, 'get').mockResolvedValue(expectedResponse)
 
-        const response = await client.getPrisonerTransactionsByPrisonNumber({
-          prisonNumber,
+        const response = await client.getAccountTransactionsByReference({
+          accountReference,
           startDate,
           endDate,
           page: '1',
@@ -105,7 +105,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
         expect(response).toEqual(expectedResponse)
         expect(getSpy).toHaveBeenCalledWith(
           {
-            path: `/prisoners/${prisonNumber}/money/transactions`,
+            path: `/accounts/${accountReference}/money/transactions`,
             query: {
               startDate: startDateIso,
               endDate: endDateIso,
@@ -124,7 +124,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
         expect(response).toEqual(expectedResponse)
         expect(getSpy).toHaveBeenCalledWith(
           {
-            path: `/prisoners/${prisonNumber}/money/transactions`,
+            path: `/accounts/${accountReference}/money/transactions`,
             query: {
               startDate: startDateIso,
               endDate: endDateIso,
@@ -144,7 +144,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
     )
 
     it('should call the API with subAccount only', async () => {
-      const prisonNumber = 'ABC123AC'
+      const accountReference = 'ABC123AC'
       const expectedResponse: Array<PrisonerTransactionResponse> = [
         {
           date: '2026-03-10T10:43:28.094Z',
@@ -162,8 +162,8 @@ describe('PrisonerFinanceSyncApiClient', () => {
       const getSpy = jest.spyOn(client, 'get').mockResolvedValue(expectedResponse)
 
       const subAccountReference = 'CASH'
-      const response = await client.getPrisonerTransactionsByPrisonNumber({
-        prisonNumber,
+      const response = await client.getAccountTransactionsByReference({
+        accountReference,
         subAccountReference,
         page: '1',
         pageSize: '25',
@@ -172,7 +172,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
       expect(response).toEqual(expectedResponse)
       expect(getSpy).toHaveBeenCalledWith(
         {
-          path: `/prisoners/${prisonNumber}/money/transactions`,
+          path: `/accounts/${accountReference}/money/transactions`,
           query: {
             subAccountReference,
             pageNumber: '1',
@@ -203,7 +203,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
       expect(response).toEqual(expectedResponse)
       expect(getSpy).toHaveBeenCalledWith(
         {
-          path: `/prisoners/${prisonNumber}/money/balance`,
+          path: `/accounts/${prisonNumber}/money/balance`,
         },
         {
           tokenType: 'SYSTEM_TOKEN',
@@ -230,7 +230,7 @@ describe('PrisonerFinanceSyncApiClient', () => {
       expect(response).toEqual(expectedResponse)
       expect(getSpy).toHaveBeenCalledWith(
         {
-          path: `/prisoners/${prisonNumber}/money/balance/${subAccountRef}`,
+          path: `/accounts/${prisonNumber}/money/balance/${subAccountRef}`,
         },
         {
           tokenType: 'SYSTEM_TOKEN',

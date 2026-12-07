@@ -212,8 +212,8 @@ describe('PrisonerProfileController', () => {
 
     describe('getProfileSuccessCall', () => {
       beforeEach(async () => {
-        prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
-        prisonerFinanceService.getSubAccountBalances.mockResolvedValue(mockBalancesResponse)
+        prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
+        prisonerFinanceService.getPrisonerSubAccountBalances.mockResolvedValue(mockBalancesResponse)
 
         prisonerFinanceHoldsService.getHoldsBalance.mockResolvedValue(mockHoldResponse)
         prisonerFinanceAdvancesService.getAdvancesBalances.mockResolvedValue({
@@ -227,15 +227,15 @@ describe('PrisonerProfileController', () => {
       })
 
       it('Should call getTransaction', () => {
-        expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-          prisonNumber: mockReq.params.prisonNumber,
+        expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+          accountReference: mockReq.params.prisonNumber,
           page: '1',
           pageSize: '25',
         })
       })
 
       it('Should call getSubAccountBalances', () => {
-        expect(prisonerFinanceService.getSubAccountBalances).toHaveBeenCalledWith(mockReq.params.prisonNumber)
+        expect(prisonerFinanceService.getPrisonerSubAccountBalances).toHaveBeenCalledWith(mockReq.params.prisonNumber)
       })
 
       it('Should call render and render 5 transaction at most', () => {

@@ -182,7 +182,7 @@ describe('TransactionsController', () => {
 
     it(`Should get transaction page - ${testValues.headerTitle}`, () => {
       expect(prisonerFinanceService.getTransactionPage).toHaveBeenCalledWith({
-        prisonNumber: mockReq.params.prisonNumber,
+        accountReference: mockReq.params.prisonNumber,
         startDate,
         endDate,
         page: '1',
@@ -393,7 +393,7 @@ describe('TransactionsController', () => {
 
     it(`Should get transaction page`, () => {
       expect(prisonerFinanceService.getTransactionPage).toHaveBeenCalledWith({
-        prisonNumber: mockReq.params.prisonNumber,
+        accountReference: mockReq.params.prisonNumber,
         startDate,
         endDate,
         page: '1',
@@ -523,12 +523,12 @@ describe('TransactionsController', () => {
         originalUrl: `/account/${prisonNumber}/print-preview`,
       } as unknown as Request
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
 
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         pageSize: '999999',
       })
@@ -582,12 +582,12 @@ describe('TransactionsController', () => {
         originalUrl: `/account/${prisonNumber}/print-preview`,
       } as unknown as Request
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
 
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         pageSize: '999999',
       })
@@ -636,7 +636,7 @@ describe('TransactionsController', () => {
         originalUrl: `/account/${prisonNumber}/print-preview`,
       } as unknown as Request
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
 
       const mockedSubAccountBalance = { subAccountId: '', balanceDateTime: '2020-03-10T10:45:28.194Z', amount: 20 }
       const mockedSubAccountBalanceDateFormatted = '10 March 2020'
@@ -645,8 +645,8 @@ describe('TransactionsController', () => {
 
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         subAccountReference: 'CASH',
         pageSize: '999999',
@@ -707,12 +707,12 @@ describe('TransactionsController', () => {
         originalUrl: `/account/${prisonNumber}/print-preview`,
       } as unknown as Request
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
 
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         pageSize: '999999',
       })
@@ -777,7 +777,7 @@ describe('TransactionsController', () => {
         originalUrl: `/account/${prisonNumber}/print-preview`,
       } as unknown as Request
 
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
 
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
@@ -788,8 +788,8 @@ describe('TransactionsController', () => {
         subjectId: prisonNumber,
       })
 
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         pageSize: '999999',
         startDate: mockReq.query.startDate,
@@ -867,7 +867,7 @@ describe('TransactionsController', () => {
     } as unknown as Request
 
     beforeEach(async () => {
-      prisonerFinanceService.getPrisonerTransactionsByPrisonNumber.mockResolvedValue(mockTransactionsPage)
+      prisonerFinanceService.getAccountTransactionsByReference.mockResolvedValue(mockTransactionsPage)
       await transactionsController.downloadTransactionsCSV(mockReq, mockRes, mockNext)
     })
 
@@ -881,8 +881,8 @@ describe('TransactionsController', () => {
     })
 
     test('Should get transactions', () => {
-      expect(prisonerFinanceService.getPrisonerTransactionsByPrisonNumber).toHaveBeenCalledWith({
-        prisonNumber,
+      expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
         page: '1',
         pageSize: '999999',
       })

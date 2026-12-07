@@ -83,7 +83,7 @@ test.describe('', () => {
         accountId: '',
         amount: 1010,
       }
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber, mockBalance)
+      await prisonerFinanceApi.stubGetAccountBalance(prisonNumber, mockBalance)
     })
 
     test('Should show transaction preview', async ({ page }) => {
@@ -139,7 +139,7 @@ test.describe('', () => {
         pageSize: '999999',
       })
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [], {})
-      await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber)
+      await prisonerFinanceApi.stubGetAccountBalance(prisonNumber)
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
 
       const transactionsPage = await PrisonerTransactionsPage.load(page, prisonNumber)
@@ -181,7 +181,7 @@ test.describe('', () => {
       test(`Should click to print button from ${testCase.caseName} and redirect to print preview page with transactions present`, async ({
         page,
       }) => {
-        await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, testCase.subAccountReference)
+        await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, testCase.subAccountReference)
 
         await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload, {
           pageSize: '999999',
@@ -190,7 +190,7 @@ test.describe('', () => {
         await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [], {
           subAccountReference: testCase.subAccountReference,
         })
-        await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, testCase.subAccountReference)
+        await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, testCase.subAccountReference)
         await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, testCase.subAccountReference)
 
         const transactionsPage = await testCase.pageModel.load(page, prisonNumber)

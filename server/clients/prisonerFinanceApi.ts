@@ -39,8 +39,8 @@ export default class PrisonerFinanceApiClient extends RestClient {
     )
   }
 
-  async getPrisonerTransactionsByPrisonNumber({
-    prisonNumber,
+  async getAccountTransactionsByReference({
+    accountReference,
     subAccountReference,
     page = '1',
     pageSize = '25',
@@ -50,7 +50,7 @@ export default class PrisonerFinanceApiClient extends RestClient {
     credit,
     description,
   }: {
-    prisonNumber: string
+    accountReference: string
     subAccountReference?: string
     page: string
     pageSize: string
@@ -62,7 +62,7 @@ export default class PrisonerFinanceApiClient extends RestClient {
   }): Promise<Page<PrisonerTransactionResponse>> {
     return this.get(
       {
-        path: `/prisoners/${prisonNumber}/money/transactions`,
+        path: `/accounts/${accountReference}/money/transactions`,
         query: {
           ...(startDate && { startDate: datePickerToISODate(startDate) }),
           ...(endDate && { endDate: datePickerToISODate(endDate) }),
@@ -78,28 +78,28 @@ export default class PrisonerFinanceApiClient extends RestClient {
     )
   }
 
-  async getAccountBalance(prisonNumber: string): Promise<AccountBalanceResponse> {
+  async getAccountBalance(accountReference: string): Promise<AccountBalanceResponse> {
     return this.get(
       {
-        path: `/prisoners/${prisonNumber}/money/balance`,
+        path: `/accounts/${accountReference}/money/balance`,
       },
       asSystem(),
     )
   }
 
-  async getSubAccountBalance(prisonNumber: string, subAccountRef: string): Promise<SubAccountBalanceResponse> {
+  async getSubAccountBalance(accountReference: string, subAccountRef: string): Promise<SubAccountBalanceResponse> {
     return this.get(
       {
-        path: `/prisoners/${prisonNumber}/money/balance/${subAccountRef}`,
+        path: `/accounts/${accountReference}/money/balance/${subAccountRef}`,
       },
       asSystem(),
     )
   }
 
-  async getAccountByReference(accountRef: string): Promise<AccountResponse> {
+  async getAccountByReference(accountReference: string): Promise<AccountResponse> {
     return this.get(
       {
-        path: `/accounts/${accountRef}`,
+        path: `/accounts/${accountReference}`,
       },
       asSystem(),
     )

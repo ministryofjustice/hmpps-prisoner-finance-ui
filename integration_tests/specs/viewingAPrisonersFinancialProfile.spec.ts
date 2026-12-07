@@ -101,9 +101,9 @@ test.describe('Viewing a prisoners financial profile', () => {
     await prisonerSearchApi.stubGetPrisoner(prisonNumber)
     await prisonApi.stubGetPrisonerImage()
     await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload)
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
     await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
     await prisonRegisterApi.stubGetPrisonNames()
     await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
@@ -114,7 +114,7 @@ test.describe('Viewing a prisoners financial profile', () => {
     await prisonApi.stubGetPrisonerImage()
     await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, transactionPayload)
     await prisonRegisterApi.stubGetPrisonNames()
-    await prisonerFinanceApi.stubGetPrisonerAccountBalance(prisonNumber, {
+    await prisonerFinanceApi.stubGetAccountBalance(prisonNumber, {
       accountId: '',
       balanceDateTime: '',
       amount: 1800,
@@ -131,7 +131,7 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerFinanceHoldsApi.stubGetHoldsBalanceForSubAccount(prisonNumber, subAccountRef)
     }
     await prisonRegisterApi.stubGetPrisonNames()
-    await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, subAccountRef, {
+    await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, subAccountRef, {
       subAccountId: '',
       balanceDateTime: '',
       amount: 2800,
@@ -305,9 +305,9 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
       await prisonRegisterApi.stubGetPrisonNames()
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
@@ -355,13 +355,13 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalanceNotFound(prisonNumber, 'SPENDS')
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', {
+      await prisonerFinanceApi.stubGetSubAccountBalanceNotFound(prisonNumber, 'SPENDS')
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 4800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 5800,
@@ -380,13 +380,13 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 3800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalanceNotFound(prisonNumber, 'CASH')
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', {
+      await prisonerFinanceApi.stubGetSubAccountBalanceNotFound(prisonNumber, 'CASH')
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 5800,
@@ -405,17 +405,17 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 3800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', {
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', {
         subAccountId: '',
         balanceDateTime: '',
         amount: 4800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalanceNotFound(prisonNumber, 'SAVINGS')
+      await prisonerFinanceApi.stubGetSubAccountBalanceNotFound(prisonNumber, 'SAVINGS')
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
       await prisonRegisterApi.stubGetPrisonNames()
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
@@ -446,7 +446,7 @@ test.describe('Viewing a prisoners financial profile', () => {
     test.beforeAll(async () => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumberNotFound(prisonNumber)
+      await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceNotFound(prisonNumber)
     })
 
     test('Should inform user that prisoner could not be found', async ({ page }) => {
@@ -488,10 +488,10 @@ test.describe('Viewing a prisoners financial profile', () => {
     test('Should handle server errors and inform the user', async ({ page }) => {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsInternalServerError(prisonNumber)
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
-      await prisonerFinanceApi.stubGetPrisonerSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
+      await prisonerFinanceApi.stubGetPagedAccountTransactionsByReferenceServerError(prisonNumber)
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', balancePayload[0])
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', balancePayload[1])
+      await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
       await prisonRegisterApi.stubGetPrisonNames()
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
 
