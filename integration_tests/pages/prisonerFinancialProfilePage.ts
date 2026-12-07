@@ -18,6 +18,8 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
 
   readonly advancesCard: Locator
 
+  readonly subscriptionsCard: Locator
+
   readonly breadcrumbs: Locator
 
   private constructor(page: Page) {
@@ -35,6 +37,8 @@ export default class PrisonerFinancialProfilePage extends AbstractPage {
     this.actionMenuBlock = page.locator('.hmpps-actions-block')
 
     this.advancesCard = page.locator('.advances-link-card')
+
+    this.subscriptionsCard = page.locator('.subscriptions-link-card')
 
     this.breadcrumbs = page.locator('.govuk-breadcrumbs')
   }

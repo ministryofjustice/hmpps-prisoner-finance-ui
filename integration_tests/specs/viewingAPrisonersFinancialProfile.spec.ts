@@ -11,6 +11,7 @@ import prisonerSearchApi from '../mockApis/prisonerSearchApi'
 import prisonApi from '../mockApis/prisonApi'
 import * as prisonerFinanceHoldsApi from '../mockApis/prisonerFinanceHoldsApi'
 import * as prisonerFinanceAdvancesApi from '../mockApis/prisonerFinanceAdvancesApi'
+import * as prisonerFinanceSubscriptionsApi from '../mockApis/prisonerFinanceSubscriptionsApi'
 
 import PrisonerFinancialProfilePage from '../pages/prisonerFinancialProfilePage'
 import PrisonerMoneyPage from '../pages/prisonerMoneyPage'
@@ -18,6 +19,7 @@ import FindPrisonerPage from '../pages/findPrisonerPage'
 import PrisonerNotFoundErrorPage from '../pages/prisonerNotFoundErrorPage'
 import InternalServerErrorPage from '../pages/internalServerErrorPage'
 import prisonRegisterApi from '../mockApis/prisonRegisterApi'
+import { PrisonerSubscriptionSummaryResponse } from '../../server/interfaces/PrisonerSubscriptionSummaryResponse'
 
 test.describe('Viewing a prisoners financial profile', () => {
   const transactionPayload: Array<PrisonerTransactionResponse> = [
@@ -95,6 +97,11 @@ test.describe('Viewing a prisoners financial profile', () => {
     { subAccountId: '', balanceDateTime: '', amount: 0 },
   ]
 
+  const subscriptionsSummaryPayload: PrisonerSubscriptionSummaryResponse = {
+    weeklyPaymentAmount: 80,
+    subscriptionCount: 2,
+  }
+
   const prisonNumber = 'ABC123XZ'
 
   const setupPrisonerProfileStubs = async () => {
@@ -107,6 +114,7 @@ test.describe('Viewing a prisoners financial profile', () => {
     await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
     await prisonRegisterApi.stubGetPrisonNames()
     await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
+    await prisonerFinanceSubscriptionsApi.stubGetSubscriptionsSummary(prisonNumber, subscriptionsSummaryPayload)
   }
 
   const setupPrisonerMoniesStubs = async () => {
@@ -151,17 +159,6 @@ test.describe('Viewing a prisoners financial profile', () => {
 
       expect(prisonerProfilePage.profileHeader).toContainText('Smith, John')
       expect(prisonerProfilePage.profileHeader).toContainText(prisonNumber)
-    })
-
-    test('Should display an advances link card', async ({ page }) => {
-      await setupPrisonerProfileStubs()
-
-      const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
-
-      expect(prisonerProfilePage.advancesCard).toBeVisible()
-      expect(prisonerProfilePage.advancesCard).toContainText(
-        ['Advances', 'Current advances £0.10', 'Balance outstanding £0.03', 'Weekly payments £0.01'].join('\n').trim(),
-      )
     })
 
     test('Should display the holds balance', async ({ page }) => {
@@ -268,6 +265,28 @@ test.describe('Viewing a prisoners financial profile', () => {
       await expect(prisonerProfilePage.actionMenuBlock.getByRole('link', { name: 'Export statement' })).toBeVisible()
       await expect(prisonerProfilePage.actionMenuBlock.getByRole('link', { name: 'Close account' })).toBeVisible()
     })
+
+    test('Should display an advances link card', async ({ page }) => {
+      await setupPrisonerProfileStubs()
+
+      const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
+
+      expect(prisonerProfilePage.advancesCard).toBeVisible()
+      expect(prisonerProfilePage.advancesCard).toContainText(
+        ['Advances', 'Current advances £0.10', 'Balance outstanding £0.03', 'Weekly payments £0.01'].join('\n').trim(),
+      )
+    })
+
+    test('Should display an subscriptions link card', async ({ page }) => {
+      await setupPrisonerProfileStubs()
+
+      const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
+
+      expect(prisonerProfilePage.subscriptionsCard).toBeVisible()
+      expect(prisonerProfilePage.subscriptionsCard).toContainText(
+        ['Subscriptions', 'Active subscriptions 2', 'Weekly cost £0.80'].join('\n').trim(),
+      )
+    })
   })
 
   test.describe('Viewing a summary of the prisoners most recent transactions', async () => {
@@ -311,6 +330,7 @@ test.describe('Viewing a prisoners financial profile', () => {
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
       await prisonRegisterApi.stubGetPrisonNames()
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
+      await prisonerFinanceSubscriptionsApi.stubGetSubscriptionsSummary(prisonNumber, subscriptionsSummaryPayload)
 
       const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
       expect(prisonerProfilePage.recentTransactionsList).not.toBeVisible()
@@ -351,10 +371,14 @@ test.describe('Viewing a prisoners financial profile', () => {
   })
 
   test.describe('Showing balances for prisoner sub accounts that do not exist', async () => {
-    test(`Spends account should have zero balance if not created`, async ({ page }) => {
+    async function setupStubsForMissingAccounts() {
       await prisonerSearchApi.stubGetPrisoner(prisonNumber)
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
+     
+    }
+    test(`Spends account should have zero balance if not created`, async ({ page }) => {
+      await setupStubsForMissingAccounts()
       await prisonerFinanceApi.stubGetSubAccountBalanceNotFound(prisonNumber, 'SPENDS')
       await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'CASH', {
         subAccountId: '',
@@ -366,9 +390,6 @@ test.describe('Viewing a prisoners financial profile', () => {
         balanceDateTime: '',
         amount: 5800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
-      await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
 
       const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
 
@@ -377,9 +398,7 @@ test.describe('Viewing a prisoners financial profile', () => {
     })
 
     test(`Private cash account should have zero balance if not created`, async ({ page }) => {
-      await prisonerSearchApi.stubGetPrisoner(prisonNumber)
-      await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
+      await setupStubsForMissingAccounts()
       await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', {
         subAccountId: '',
         balanceDateTime: '',
@@ -391,9 +410,6 @@ test.describe('Viewing a prisoners financial profile', () => {
         balanceDateTime: '',
         amount: 5800,
       } as SubAccountBalanceResponse)
-      await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
-      await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
 
       const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
 
@@ -402,9 +418,7 @@ test.describe('Viewing a prisoners financial profile', () => {
     })
 
     test(`Savings account should have zero balance if not created`, async ({ page }) => {
-      await prisonerSearchApi.stubGetPrisoner(prisonNumber)
-      await prisonApi.stubGetPrisonerImage()
-      await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
+      await setupStubsForMissingAccounts()
       await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SPENDS', {
         subAccountId: '',
         balanceDateTime: '',
@@ -416,9 +430,6 @@ test.describe('Viewing a prisoners financial profile', () => {
         amount: 4800,
       } as SubAccountBalanceResponse)
       await prisonerFinanceApi.stubGetSubAccountBalanceNotFound(prisonNumber, 'SAVINGS')
-      await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
-      await prisonRegisterApi.stubGetPrisonNames()
-      await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
 
       const prisonerProfilePage = await PrisonerFinancialProfilePage.load(page, prisonNumber)
 
