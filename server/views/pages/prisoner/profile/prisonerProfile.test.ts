@@ -156,6 +156,7 @@ describe('prisoner profile page', () => {
     actionPanelEnabled: true,
     holdsEnabled: true,
     advancesEnabled: true,
+    subscriptionsEnabled: true,
   }
 
   const paramsWithoutLastRunningBalance = {
@@ -300,6 +301,12 @@ describe('prisoner profile page', () => {
     expect(advanceCard).toHaveLength(0)
   })
 
+  it('should not render subscriptions card if feature flag is false', () => {
+    const subscriptionsCard = $('.subscriptions-link-card')
+
+    expect(subscriptionsCard).toHaveLength(0)
+  })
+
   it('when the feature flag is true, should render the actions menu', () => {
     const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
       ...paramsWithFeatureFlags,
@@ -348,5 +355,17 @@ describe('prisoner profile page', () => {
 
     const advanceCard = $('.advances-link-card')
     expect(advanceCard).toHaveLength(1)
+  })
+
+  it('when the feature flag is true, should render the subscriptions card', () => {
+    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
+      ...paramsWithFeatureFlags,
+      transactions: [],
+    })
+
+    $ = cheerio.load(html)
+
+    const subscriptionsCard = $('.subscriptions-link-card')
+    expect(subscriptionsCard).toHaveLength(1)
   })
 })

@@ -43,14 +43,8 @@ class PrisonerController {
           holds: holdBalance,
         },
         holdsEnabled: req.featureFlags.HOLDS_ENABLED,
-        // Advances
-        // TODO: Refactor to advanceCardContent
         advancesEnabled: req.featureFlags.ADVANCES_ENABLED,
-        advancesAmount: advancesBalances.advancesAmount,
-        balancesOutstanding: advancesBalances.balancesOutstanding,
-        weeklyPaymentAmount: advancesBalances.weeklyPaymentAmount,
-        // Subscriptions
-        // TODO: MOVE FEATURE FLAGS TO RES SO WE DONT HAVE TO KEEP PASSING IT DOWN EVERYWHERE
+        advanceCardContent: advancesBalances,
         subscriptionsEnabled: req.featureFlags.SUBSCRIPTIONS_ENABLED,
         subscriptionsCardContent: subscriptionsSummary,
       })

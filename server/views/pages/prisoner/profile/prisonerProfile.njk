@@ -90,9 +90,9 @@
           {% if advancesEnabled %}
           <div class='govuk-grid-column-one-half'>
             {{profileAdvancesLinkCard({
-                  advancesAmount: advancesAmount | penceToPound,
-                  balancesOutstanding: balancesOutstanding | penceToPound,
-                  weeklyPaymentAmount: weeklyPaymentAmount | penceToPound,
+                  advancesAmount: advanceCardContent.advancesAmount | penceToPound,
+                  balancesOutstanding: advanceCardContent.balancesOutstanding | penceToPound,
+                  weeklyPaymentAmount: advanceCardContent.weeklyPaymentAmount | penceToPound,
                   href: "/prisoner/"+prisonNumber+"/advances"
             })}}
           </div>

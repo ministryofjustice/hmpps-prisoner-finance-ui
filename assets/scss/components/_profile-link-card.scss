@@ -3,4 +3,5 @@
   box-shadow: 0 5px govuk-colour("black", $variant: "tint-80");
   @include govuk-responsive-margin(4, 'bottom');
   @include govuk-responsive-padding(3, 'left');
+  height: 15rem;
 }

@@ -14,6 +14,7 @@ export default function setUpFeatureFlags(featureFlagService: FeatureFlagService
         SUBSCRIPTIONS_ENABLED: await featureFlagService.isFeatureEnabled('subscriptions-enabled'),
       }
 
+      // TODO: MOVE FEATURE FLAGS TO RES SO WE DONT HAVE TO KEEP PASSING IT DOWN EVERYWHERE
       req.featureFlags = featureFlags
       res.locals.dataWarningBannerEnabled = featureFlags.DATA_WARNING_BANNER_ENABLED
       next()
