@@ -11,6 +11,7 @@ import InternalServerErrorPage from '../pages/internalServerErrorPage'
 import prisonApi from '../mockApis/prisonApi'
 import * as prisonerFinanceHoldsApi from '../mockApis/prisonerFinanceHoldsApi'
 import * as prisonerFinanceAdvancesApi from '../mockApis/prisonerFinanceAdvancesApi'
+import * as prisonerFinanceSubscriptionsApi from '../mockApis/prisonerFinanceSubscriptionsApi'
 
 import prisonRegisterApi from '../mockApis/prisonRegisterApi'
 
@@ -35,6 +36,10 @@ test.describe('Crediting a prisoner', () => {
       await prisonApi.stubGetPrisonerImage()
       await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
       await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
+      await prisonerFinanceSubscriptionsApi.stubGetSubscriptionsSummary(prisonNumber, {
+        weeklyPaymentAmount: 80,
+        subscriptionCount: 2,
+      })
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(prisonNumber, [])
 
       await prisonerFinanceApi.stubGetAccountByReference(prisonNumber, [
