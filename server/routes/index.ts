@@ -26,6 +26,10 @@ export default function routes(services: Services): Router {
     res.render('pages/index', { grantBonusToPrisonersEnabled: grantBonusEnabled })
   })
 
+  router.get('/tristan', async (req, res) => {
+    res.render('pages/prison/chartOfAccounts/accountList')
+  })
+
   router.use((_: Request, res: Response, next: NextFunction) => {
     res.locals.breadcrumbs?.addItems({ text: 'Prisoner Finance', href: '/' })
     next()

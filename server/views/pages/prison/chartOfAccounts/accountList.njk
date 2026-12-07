@@ -1,0 +1,27 @@
+{%- extends "partials/layout-full-width.njk" -%}
+
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block innerContent %}
+
+
+{{ govukSummaryList({
+  rows: [
+    {
+      key: {
+        text: "Name"
+      },      
+      actions: {
+        items: [
+          {
+            href: "#",
+            text: "Change",
+            visuallyHiddenText: "name"
+          }
+        ]
+      }
+    }       
+  ]
+}) }}
+
+{% endblock %}
