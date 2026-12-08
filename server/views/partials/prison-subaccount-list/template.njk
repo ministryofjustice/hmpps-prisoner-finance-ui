@@ -1,0 +1,30 @@
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% set rows = [] %}
+
+{% for subAccount in subAccountList  %}
+
+{% set rowData = [{
+    key: {
+        text: subAccount.reference
+      },
+       actions: {
+        items: [
+          {
+            href: subAccount.id,
+            text: "View",
+            visuallyHiddenText: "name"
+          }
+        ]
+      }
+}] 
+%}
+
+{% set rows = (rows.push(rowData), rows) %}
+
+{% endfor %}
+
+{{ govukSummaryList({
+  classes: "prison-sub-account-list__prisonSubAccounts",
+  rows: rows  
+}) }}

@@ -1,0 +1,11 @@
+{#
+ Parameters:
+    subscriptions = an array of subscriptions details to be displayed in the table.
+    paginationItems = an array of pagination items to be displayed below the table.
+    prisonNames = an array of prison names to be used for converting prison IDs to names.
+#}
+{% macro prisonSubAccountList(params) %}
+  {% set subAccountList = params.subAccountList | default([]) %}
+  
+  {% include "./template.njk" %}
+{% endmacro %}
