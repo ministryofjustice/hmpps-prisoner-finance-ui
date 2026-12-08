@@ -8,25 +8,25 @@ export default function routes(services: Services): Router {
   const prisonerAdvancesRouter = Router({ mergeParams: true })
   const advancesController = new AdvancesController(services)
 
-  prisonerAdvancesRouter.use('/advances', (req, res, next) => {
+  prisonerAdvancesRouter.use('/', (req, res, next) => {
     if (req.featureFlags.ADVANCES_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()
   })
 
-  prisonerAdvancesRouter.get('/advances', (req: Request, res: Response, next: NextFunction) => {
+  prisonerAdvancesRouter.get('/', (req: Request, res: Response, next: NextFunction) => {
     res.locals.headerTitle = 'Advances'
     res.locals.auditPage = AuditPage.PRISONER_ADVANCES
     return advancesController.getAdvances(req, res, next)
   })
 
-  prisonerAdvancesRouter.use((req, res, next) => {
+  prisonerAdvancesRouter.use('/:advanceId', (req, res, next) => {
     res.locals.breadcrumbs.addItems({ text: 'Advances', href: '/advances' })
     return next()
   })
 
-  prisonerAdvancesRouter.get('/advances/:advanceId', (req: Request, res: Response, next: NextFunction) => {
+  prisonerAdvancesRouter.get('/:advanceId', (req: Request, res: Response, next: NextFunction) => {
     res.locals.headerTitle = 'Advance detail'
     res.locals.auditPage = AuditPage.PRISONER_ADVANCE_DETAIL
     return advancesController.getAdvanceDetail(req, res, next)
