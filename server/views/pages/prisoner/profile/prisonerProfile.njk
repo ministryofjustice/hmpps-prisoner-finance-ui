@@ -5,6 +5,7 @@
 {%- from "partials/transactions-list/macro.njk" import transactionsList -%}
 {%- from "components/summaryContainer/summaryContainer.njk" import summaryContainer -%}
 {%- from "components/card/profileAdvancesLinkCard.njk" import profileAdvancesLinkCard -%}
+{%- from "components/card/profileSubscriptionsLinkCard.njk" import profileSubscriptionsLinkCard -%}
 
 {%- from "components/actionBlock/actionBlock.njk" import actionBlock -%}
 
@@ -89,10 +90,19 @@
           {% if advancesEnabled %}
           <div class='govuk-grid-column-one-half'>
             {{profileAdvancesLinkCard({
-                  advancesAmount: advancesAmount | penceToPound,
-                  balancesOutstanding: balancesOutstanding | penceToPound,
-                  weeklyPaymentAmount: weeklyPaymentAmount | penceToPound,
+                  advancesAmount: advanceCardContent.advancesAmount | penceToPound,
+                  balancesOutstanding: advanceCardContent.balancesOutstanding | penceToPound,
+                  weeklyPaymentAmount: advanceCardContent.weeklyPaymentAmount | penceToPound,
                   href: "/prisoner/"+prisonNumber+"/advances"
+            })}}
+          </div>
+            {% endif %}
+            {% if subscriptionsEnabled %}
+          <div class='govuk-grid-column-one-half'>
+            {{profileSubscriptionsLinkCard({
+                  subscriptionCount: subscriptionsCardContent.subscriptionCount,
+                  weeklyPaymentAmount: subscriptionsCardContent.weeklyPaymentAmount | penceToPound,
+                  href: "/prisoner/"+prisonNumber+"/subscriptions"
             })}}
           </div>
             {% endif %}

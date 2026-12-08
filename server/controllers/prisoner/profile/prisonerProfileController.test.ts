@@ -121,7 +121,12 @@ describe('PrisonerProfileController', () => {
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
-      featureFlags: { ACTION_PANEL_ENABLED: false },
+      featureFlags: {
+        ACTION_PANEL_ENABLED: false,
+        SUBSCRIPTIONS_ENABLED: true,
+        ADVANCES_ENABLED: true,
+        HOLDS_ENABLED: true,
+      },
     } as unknown as Request
 
     const mockTransactions: PrisonerTransactionResponse[] = [
@@ -223,6 +228,11 @@ describe('PrisonerProfileController', () => {
           weeklyPaymentAmount: 11,
         })
 
+        prisonerFinanceSubscriptionsService.getSubscriptionsSummary.mockResolvedValue({
+          subscriptionCount: 2,
+          weeklyPaymentAmount: 50,
+        })
+
         await prisonerProfileController.getProfile(mockReq, mockRes, mockNext)
       })
 
@@ -248,10 +258,20 @@ describe('PrisonerProfileController', () => {
             savings: mockBalancesResponse.SAVINGS,
             holds: mockHoldResponse,
           },
+          advanceCardContent: {
+            advancesAmount: 10,
+            balancesOutstanding: 10,
+            weeklyPaymentAmount: 11,
+            balanceDateTime: '',
+          },
+          subscriptionsCardContent: {
+            subscriptionCount: 2,
+            weeklyPaymentAmount: 50,
+          },
           actionPanelEnabled: false,
-          advancesAmount: 10,
-          balancesOutstanding: 10,
-          weeklyPaymentAmount: 11,
+          subscriptionsEnabled: true,
+          advancesEnabled: true,
+          holdsEnabled: true,
         })
       })
     })

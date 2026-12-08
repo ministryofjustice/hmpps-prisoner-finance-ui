@@ -13,6 +13,7 @@ import PrisonerTransactionsPage from '../pages/prisonerTransactionsPage'
 import PrisonerPrivateCashPage from '../pages/prisonerPrivateCashPage'
 import PrisonerSavingsPage from '../pages/prisonerSavingsPage'
 import PrisonerSpendsPage from '../pages/prisonerSpendsPage'
+import * as prisonerFinanceSubscriptionsApi from '../mockApis/prisonerFinanceSubscriptionsApi'
 
 const prisonNumber = 'ABC123XZ'
 
@@ -29,6 +30,10 @@ const stubPrisonerProfile = async () => {
   await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', zeroSubAccountBalance)
   await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
   await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
+  await prisonerFinanceSubscriptionsApi.stubGetSubscriptionsSummary(prisonNumber, {
+    weeklyPaymentAmount: 80,
+    subscriptionCount: 2,
+  })
   await prisonRegisterApi.stubGetPrisonNames()
 }
 

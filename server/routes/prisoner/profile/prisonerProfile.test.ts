@@ -13,6 +13,7 @@ import PrisonApiService from '../../../services/prisonApiService'
 import PrisonerFinanceHoldsService from '../../../services/prisonerFinanceHoldsService'
 import FeatureFlagService from '../../../services/featureFlagService'
 import PrisonerFinanceAdvancesService from '../../../services/prisonerFinanceAdvancesService'
+import PrisonerFinanceSubscriptionsService from '../../../services/prisonerFinanceSubscriptionsService'
 
 jest.mock('../../../services/prisonerFinanceService')
 jest.mock('../../../services/prisonerSearchService')
@@ -21,6 +22,7 @@ jest.mock('../../../services/prisonApiService')
 jest.mock('@ministryofjustice/hmpps-prison-permissions-lib')
 jest.mock('../../../services/prisonerFinanceHoldsService')
 jest.mock('../../../services/prisonerFinanceAdvancesService')
+jest.mock('../../../services/prisonerFinanceSubscriptionsService')
 
 const featureFlagService = new FeatureFlagService() as jest.Mocked<FeatureFlagService>
 
@@ -34,6 +36,9 @@ const prisonerFinanceHoldsService = new PrisonerFinanceHoldsService(null) as jes
 const prisonerFinanceAdvancesService = new PrisonerFinanceAdvancesService(
   null,
 ) as jest.Mocked<PrisonerFinanceAdvancesService>
+const prisonerFinanceSubscriptionsService = new PrisonerFinanceSubscriptionsService(
+  null,
+) as jest.Mocked<PrisonerFinanceSubscriptionsService>
 
 let app: Express
 
@@ -76,6 +81,7 @@ describe('Prisoners', () => {
         featureFlagService,
         prisonerFinanceHoldsService,
         prisonerFinanceAdvancesService,
+        prisonerFinanceSubscriptionsService,
       },
       userSupplier: () => user,
     })
@@ -118,6 +124,10 @@ describe('Prisoners', () => {
         advancesAmount: 10,
         balancesOutstanding: 10,
         weeklyPaymentAmount: 11,
+      })
+      prisonerFinanceSubscriptionsService.getSubscriptionsSummary.mockResolvedValue({
+        subscriptionCount: 2,
+        weeklyPaymentAmount: 80,
       })
 
       await request(app).get(`/prisoner/${prisonNumber}`).expect(200).expect('Content-Type', /html/)

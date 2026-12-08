@@ -18,16 +18,19 @@ class PrisonerController {
         subjectId: prisonNumber,
       })
 
-      const [transactions, subAccountBalances, holdBalance, advancesBalances] = await Promise.all([
-        this.services.prisonerFinanceService.getAccountTransactionsByReference({
-          accountReference: prisonNumber,
-          page: '1',
-          pageSize: config.defaultPageSize,
-        }),
-        this.services.prisonerFinanceService.getPrisonerSubAccountBalances(prisonNumber),
-        this.services.prisonerFinanceHoldsService.getHoldsBalance(prisonNumber),
-        this.services.prisonerFinanceAdvancesService.getAdvancesBalances(prisonNumber),
-      ])
+      const [transactions, subAccountBalances, holdBalance, advancesBalances, subscriptionsSummary] = await Promise.all(
+        [
+          this.services.prisonerFinanceService.getAccountTransactionsByReference({
+            accountReference: prisonNumber,
+            page: '1',
+            pageSize: config.defaultPageSize,
+          }),
+          this.services.prisonerFinanceService.getPrisonerSubAccountBalances(prisonNumber),
+          this.services.prisonerFinanceHoldsService.getHoldsBalance(prisonNumber),
+          this.services.prisonerFinanceAdvancesService.getAdvancesBalances(prisonNumber),
+          this.services.prisonerFinanceSubscriptionsService.getSubscriptionsSummary(prisonNumber),
+        ],
+      )
 
       res.render('pages/prisoner/profile/prisonerProfile', {
         prisonNumber,
@@ -41,9 +44,9 @@ class PrisonerController {
         },
         holdsEnabled: req.featureFlags.HOLDS_ENABLED,
         advancesEnabled: req.featureFlags.ADVANCES_ENABLED,
-        advancesAmount: advancesBalances.advancesAmount,
-        balancesOutstanding: advancesBalances.balancesOutstanding,
-        weeklyPaymentAmount: advancesBalances.weeklyPaymentAmount,
+        advanceCardContent: advancesBalances,
+        subscriptionsEnabled: req.featureFlags.SUBSCRIPTIONS_ENABLED,
+        subscriptionsCardContent: subscriptionsSummary,
       })
     } catch (error) {
       next(createError(error?.data?.status || 500, error?.data?.userMessage || 'Internal Error', { cause: error }))

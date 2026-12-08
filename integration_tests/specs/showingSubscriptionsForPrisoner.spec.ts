@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { resetStubs } from '../mockApis/wiremock'
-import { login } from '../testUtils'
+import { login, validateBreadcrumbs } from '../testUtils'
 import prisonApi from '../mockApis/prisonApi'
 import prisonRegisterApi from '../mockApis/prisonRegisterApi'
 import prisonerSearchApi from '../mockApis/prisonerSearchApi'
@@ -252,13 +252,22 @@ test.describe('Show subscriptions for prisoner', () => {
     expect(await bottomCurrentPageA.innerText()).toBe('1')
   })
 
-  test(`Should click back button and go back to prisoner profile page`, async ({ page }) => {
-    await setupSubscriptionStubs(subscriptionsPayload, summaryPayload)
+  test('should show breadcrumbs', async ({ page }) => {
+    await setupSubscriptionStubs(subscriptionsPayload, summaryPayload, {
+      pageNumber: 1,
+      pageSize: '25',
+      totalPages: 2,
+      totalElements: 50,
+    })
 
     const prisonerSubscriptionsPage = await PrisonerSubscriptionsPage.load(page, prisonNumber)
+    const breadcrumbsList = await prisonerSubscriptionsPage.breadcrumbs.getByRole('listitem').all()
 
-    await prisonerSubscriptionsPage.backLink.click()
+    const expectedBreadcrumbs = [
+      { text: 'Prisoner Finance', href: '/' },
+      { text: 'Smith, John', href: `/prisoner/${prisonNumber}` },
+    ]
 
-    await expect(page).toHaveURL(new RegExp(`.*/prisoner/${prisonNumber}$`))
+    expect(await validateBreadcrumbs(breadcrumbsList, expectedBreadcrumbs)).toBe(true)
   })
 })
