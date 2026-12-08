@@ -1,27 +1,7 @@
 {%- extends "partials/layout-full-width.njk" -%}
-
-{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{%- from "partials/prison-subaccount-list/macro.njk" import prisonSubAccountList -%}
 
 {% block innerContent %}
 
-
-{{ govukSummaryList({
-  rows: [
-    {
-      key: {
-        text: "Name"
-      },
-      actions: {
-        items: [
-          {
-            href: "#",
-            text: "Change",
-            visuallyHiddenText: "name"
-          }
-        ]
-      }
-    }
-  ]
-}) }}
-
+{{ prisonSubAccountList(subAccountList) }}
 {% endblock %}

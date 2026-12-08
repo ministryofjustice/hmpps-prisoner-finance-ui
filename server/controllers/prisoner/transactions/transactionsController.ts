@@ -115,6 +115,7 @@ class TransactionsController {
         displayTotalBalance: !subAccount,
         holdsEnabled: res.locals.showHolds,
         printTransactionQueryString,
+        isPrisonSubAccount: res.locals.isPrisonSubAccount ?? false,
       })
     } catch (error) {
       if (error.responseStatus === 400 && error.data?.userMessage?.includes('Page requested is out of range')) {

@@ -17,6 +17,8 @@
 {% endblock %}
 
 {% block innerContent %}
+
+   {% if isPrisonerSubAccount === false %}
   <div class="prisoner-transactions-page">
     <ul class="govuk-grid-row card-group">
       <li class="govuk-grid-column-one-quarter card-group__item">
@@ -40,6 +42,7 @@
       </li>
       {% endif %}
       </ul>
+      {%endif %}
 
     <div class="govuk-grid-row moj-filter-layout">
       <div class="govuk-grid-column-one-quarter moj-filter-layout__filter moj-filter-layout__filter--small"
