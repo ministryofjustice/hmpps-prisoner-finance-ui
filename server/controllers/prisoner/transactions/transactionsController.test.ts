@@ -215,6 +215,7 @@ describe('TransactionsController', () => {
         displayTotalBalance: false,
         holdsEnabled: true,
         printTransactionQueryString: expect.anything(),
+        isPrisonSubAccount: false
       })
     })
 
