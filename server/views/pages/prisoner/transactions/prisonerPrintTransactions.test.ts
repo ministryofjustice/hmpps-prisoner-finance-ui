@@ -1,11 +1,8 @@
 import { expect } from '@playwright/test'
-import * as cheerio from 'cheerio'
-import nunjucks from 'nunjucks'
-import { setUpNunJucksFilters } from '../../../../utils/nunjucksSetup'
+import renderView from '../../../../testutils/renderView'
 
 describe('Prisoner print transactions page', () => {
-  let $: cheerio.CheerioAPI
-  let njkEnv: nunjucks.Environment
+  const template = 'pages/prisoner/transactions/prisonerPrintTransactions.njk'
 
   const params = {
     transactions: [
@@ -44,7 +41,7 @@ describe('Prisoner print transactions page', () => {
       },
     ],
     displayTotalBalance: false,
-    subAccount: '',
+    subAccount: '' as string | null,
     headerTitle: 'Prisoner Transaction history',
     prisonNumber: '',
     firstName: 'John',
@@ -56,24 +53,8 @@ describe('Prisoner print transactions page', () => {
     statementDate: '03/03/1973',
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderPageForTest = (inputParams: any) => {
-    njkEnv = nunjucks.configure(
-      ['server/views', 'node_modules/govuk-frontend/dist', 'node_modules/@ministryofjustice/frontend/'],
-      {
-        autoescape: true,
-        trimBlocks: true,
-        lstripBlocks: true,
-      },
-    )
-
-    setUpNunJucksFilters(njkEnv)
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerPrintTransactions.njk', inputParams)
-    $ = cheerio.load(html)
-  }
-
   test('should render the page correctly using the provided parameters', () => {
-    renderPageForTest(params)
+    const $ = renderView({ template, params })
 
     const title = $('title')
     expect(title.text()).toContain(params.headerTitle)
@@ -108,14 +89,16 @@ describe('Prisoner print transactions page', () => {
     { subAccount: null, expectedSuffix: 'all accounts for this prisoner' },
   ])(
     'Should render the transaction title of "Transaction history for $expectedSuffix" when subaccount is $subAccount',
-    testCase => {
-      const testParams = { ...params, subAccount: testCase.subAccount }
-      const exptectedTableTitle = `Transaction history for ${testCase.expectedSuffix}`
-
-      renderPageForTest(testParams)
+    ({ subAccount, expectedSuffix }) => {
+      const expectedTableTitle = `Transaction history for ${expectedSuffix}`
+      const $ = renderView({
+        template,
+        params,
+        paramsOverrides: { subAccount },
+      })
 
       const actualTableTitle = $('h3').text()
-      expect(actualTableTitle).toContain(exptectedTableTitle)
+      expect(actualTableTitle).toContain(expectedTableTitle)
     },
   )
 
@@ -125,12 +108,14 @@ describe('Prisoner print transactions page', () => {
     { subAccount: 'SAVINGS', expectedSuffix: 'savings account' },
     { subAccount: null, expectedSuffix: 'all accounts' },
   ])(
-    'Should render the balance summary feild "Balance for $expectedSuffix" when subaccount is $subAccount',
-    testCase => {
-      const testParams = { ...params, subAccount: testCase.subAccount }
-      const expectedSummaryField = `Balance for ${testCase.expectedSuffix}`
-
-      renderPageForTest(testParams)
+    'Should render the balance summary field "Balance for $expectedSuffix" when subaccount is $subAccount',
+    ({ subAccount, expectedSuffix }) => {
+      const expectedSummaryField = `Balance for ${expectedSuffix}`
+      const $ = renderView({
+        template,
+        params,
+        paramsOverrides: { subAccount },
+      })
 
       const actualSummaryField = $($('.govuk-summary-list__key')[4]).text()
       expect(actualSummaryField).toContain(expectedSummaryField)

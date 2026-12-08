@@ -9,7 +9,7 @@ export default function routes(services: Services): Router {
   const creditAPrisonerController = new CreditAPrisonerController(services)
 
   creditAPrisonerRouter.use(async (req, res, next) => {
-    if (req.featureFlags.CREDIT_ACCOUNT_ENABLED === false) {
+    if (res.locals.featureFlags.CREDIT_ACCOUNT_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()

@@ -52,7 +52,7 @@
           }
         }) }}
       </li>
-      {% if holdsEnabled %}
+      {% if featureFlags.HOLDS_ENABLED %}
         <li class="govuk-grid-column-one-quarter card-group__item">
           {{ balanceCard({
             heading: "Holds",
@@ -87,7 +87,7 @@
         </div>
 
         <div class='govuk-grid-row'>
-          {% if advancesEnabled %}
+          {% if featureFlags.ADVANCES_ENABLED %}
           <div class='govuk-grid-column-one-half'>
             {{profileAdvancesLinkCard({
                   advancesAmount: advanceCardContent.advancesAmount | penceToPound,
@@ -97,7 +97,7 @@
             })}}
           </div>
             {% endif %}
-            {% if subscriptionsEnabled %}
+            {% if featureFlags.SUBSCRIPTIONS_ENABLED %}
           <div class='govuk-grid-column-one-half'>
             {{profileSubscriptionsLinkCard({
                   subscriptionCount: subscriptionsCardContent.subscriptionCount,
@@ -109,7 +109,7 @@
         </div>
     </div>
 
-    {% if actionPanelEnabled %}
+    {% if featureFlags.ACTION_PANEL_ENABLED %}
     <div class='govuk-grid-column-one-quarter'>
       {{ actionBlock({
         actions: [

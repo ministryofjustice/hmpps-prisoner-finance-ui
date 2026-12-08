@@ -25,7 +25,7 @@
           amount: currentBalance
         }) }}
       </li>
-     {% if holdsEnabled %}
+     {% if featureFlags.HOLDS_ENABLED %}
       <li class="govuk-grid-column-one-quarter card-group__item">
         {{ balanceCard({
           heading: "Hold balance",

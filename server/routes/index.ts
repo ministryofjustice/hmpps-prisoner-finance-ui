@@ -21,9 +21,8 @@ export default function routes(services: Services): Router {
       correlationId: req.id,
     })
 
-    const grantBonusEnabled = req.featureFlags.GRANT_BONUS_TO_PRISONERS_ENABLED
 
-    res.render('pages/index', { grantBonusToPrisonersEnabled: grantBonusEnabled })
+    res.render('pages/index')
   })
 
   router.use((_: Request, res: Response, next: NextFunction) => {

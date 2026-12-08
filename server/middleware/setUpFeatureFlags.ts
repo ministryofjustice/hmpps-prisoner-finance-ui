@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express'
-import FeatureFlagService from '../services/featureFlagService'
+import FeatureFlagService, { DEFAULT_FEATURE_FLAGS } from '../services/featureFlagService'
 
 export default function setUpFeatureFlags(featureFlagService: FeatureFlagService): RequestHandler {
   return async (req, res, next) => {
@@ -14,21 +14,10 @@ export default function setUpFeatureFlags(featureFlagService: FeatureFlagService
         SUBSCRIPTIONS_ENABLED: await featureFlagService.isFeatureEnabled('subscriptions-enabled'),
       }
 
-      // TODO: MOVE FEATURE FLAGS TO RES SO WE DONT HAVE TO KEEP PASSING IT DOWN EVERYWHERE
-      req.featureFlags = featureFlags
-      res.locals.dataWarningBannerEnabled = featureFlags.DATA_WARNING_BANNER_ENABLED
+      res.locals.featureFlags = featureFlags
       next()
     } catch {
-      req.featureFlags = {
-        GRANT_BONUS_TO_PRISONERS_ENABLED: false,
-        CREDIT_ACCOUNT_ENABLED: false,
-        DATA_WARNING_BANNER_ENABLED: false,
-        ACTION_PANEL_ENABLED: false,
-        HOLDS_ENABLED: false,
-        ADVANCES_ENABLED: false,
-        SUBSCRIPTIONS_ENABLED: false,
-      }
-      res.locals.dataWarningBannerEnabled = false
+      res.locals.featureFlags = DEFAULT_FEATURE_FLAGS
       next()
     }
   }

@@ -20,7 +20,7 @@
       }) }}
     </div>
 
-  {% if grantBonusToPrisonersEnabled %}
+  {% if featureFlags.GRANT_BONUS_TO_PRISONER_ENABLED %}
     <div class="govuk-grid-column-one-third card-group__item">
       {{ card({
         "href": "/grant-bonus-to-prisoners",

@@ -11,7 +11,7 @@ import AuditService from '../../services/auditService'
 import { HmppsUser } from '../../interfaces/hmppsUser'
 import setUpWebSession from '../../middleware/setUpWebSession'
 import HmppsAuditClient from '../../data/hmppsAuditClient'
-import FeatureFlagService from '../../services/featureFlagService'
+import FeatureFlagService, { DEFAULT_FEATURE_FLAGS, FeatureFlags } from '../../services/featureFlagService'
 import setUpFeatureFlags from '../../middleware/setUpFeatureFlags'
 import { setUpBreadcrumbs } from '../../middleware/setUpBreadcrumbs'
 
@@ -60,6 +60,11 @@ function appSetup(
         reload: jest.fn(cb => cb && cb()),
       } as unknown as Session
     }
+
+    const featureFlagsAllOn = Object.fromEntries(
+      Object.entries(DEFAULT_FEATURE_FLAGS).map(([flag, bool]) => [flag, true]),
+    ) as FeatureFlags
+
     res.locals = {
       originalUrl: '',
       user: { ...req.user } as HmppsUser,
@@ -71,11 +76,11 @@ function appSetup(
       applicationName: '',
       environmentName: '',
       environmentNameColour: '',
+      featureFlags: featureFlagsAllOn
     }
     next()
   })
-  // Runs after res.locals is initialised (mirrors app.ts) so locals it sets survive.
-  app.use(setUpFeatureFlags(services.featureFlagService))
+
 
   app.use(setUpBreadcrumbs())
   app.use((req, _res, next) => {

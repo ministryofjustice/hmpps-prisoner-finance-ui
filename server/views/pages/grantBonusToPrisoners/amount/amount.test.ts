@@ -1,34 +1,12 @@
-import * as cheerio from 'cheerio'
 import { expect } from '@playwright/test'
-import nunjucks from 'nunjucks'
-import { setUpNunJucksFilters } from '../../../../utils/nunjucksSetup'
+import renderView from '../../../../testutils/renderView'
 
-describe('Credit A Prisoner - Credit To Page', () => {
-  let $: cheerio.CheerioAPI
-  let njkEnv: nunjucks.Environment
+describe('Grant Bonus To Prisoners - Amount Page', () => {
+  const template = 'pages/grantBonusToPrisoners/amount/amount.njk'
 
-  const params = {
-    applicationName: 'Hmpps Prisoner Finance Ui',
-  }
+  test('Renders the amount field, description field and submit button', () => {
+    const $ = renderView({ template })
 
-  beforeAll(() => {
-    njkEnv = nunjucks.configure(
-      ['server/views', 'node_modules/govuk-frontend/dist', 'node_modules/@ministryofjustice/frontend/'],
-      {
-        autoescape: true,
-        trimBlocks: true,
-        lstripBlocks: true,
-      },
-    )
-
-    setUpNunJucksFilters(njkEnv)
-
-    const html = njkEnv.render('pages/grantBonusToPrisoners/amount/amount.njk', params)
-
-    $ = cheerio.load(html)
-  })
-
-  test('Renders the clickable radio buttons and continue button', () => {
     const amountInput = $("[name='amount']")
     expect(amountInput.length).toBe(1)
 

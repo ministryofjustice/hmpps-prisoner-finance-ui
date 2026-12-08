@@ -9,7 +9,7 @@ export default function routes(services: Services): Router {
   const subscriptionController = new SubscriptionController(services)
 
   prisonerSubscriptionsRouter.use('/', (req, res, next) => {
-    if (req.featureFlags.SUBSCRIPTIONS_ENABLED === false) {
+    if (res.locals.featureFlags.SUBSCRIPTIONS_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()

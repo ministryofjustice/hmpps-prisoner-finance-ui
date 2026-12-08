@@ -9,7 +9,7 @@ export default function routes(services: Services): Router {
   const advancesController = new AdvancesController(services)
 
   prisonerAdvancesRouter.use('/', (req, res, next) => {
-    if (req.featureFlags.ADVANCES_ENABLED === false) {
+    if (res.locals.featureFlags.ADVANCES_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()
