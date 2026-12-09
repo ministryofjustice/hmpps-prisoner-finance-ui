@@ -2,8 +2,6 @@ import e, { Request, Response } from 'express'
 import mockServices from '../../../utils/unitTestHelper'
 import ChartOfAccountsController from './chartOfAccountsController'
 import { AuditPage } from '../../../services/auditService'
-import { PrisonerTransactionResponse } from '../../../interfaces/PrisonerTransactionResponse'
-import { Page } from '../../../interfaces/Pageable'
 
 const chartOfAccountsController: ChartOfAccountsController = new ChartOfAccountsController(mockServices)
 

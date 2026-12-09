@@ -12,10 +12,9 @@
 
 
 {%- set pageTitle = headerTitle -%}
-{%- set backUrl = backLink -%}
 
 {% block contentHeader %}
-{{ dataWarningBanner(dataWarningBannerEnabled) }}
+{{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED) }}
 {% endblock %}
 
 {% block innerContent %}

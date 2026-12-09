@@ -13,7 +13,7 @@
 {%- set pageTitle = headerTitle -%}
 
 {% block contentHeader %}
-  {{ dataWarningBanner(dataWarningBannerEnabled) }}
+  {{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED) }}
 {% endblock %}
 
 {% block innerContent %}
@@ -27,7 +27,7 @@
           amount: currentBalance
         }) }}
       </li>
-     {% if holdsEnabled %}
+     {% if featureFlags.HOLDS_ENABLED and subAccount != "SAVINGS" %}
       <li class="govuk-grid-column-one-quarter card-group__item">
         {{ balanceCard({
           heading: "Hold balance",

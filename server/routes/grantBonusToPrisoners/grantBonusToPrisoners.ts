@@ -9,7 +9,7 @@ export default function routes(services: Services): Router {
   const grantBonusToPrisonersController = new GrantBonusToPrisonersController(services)
 
   grantBonusRouter.use(async (req, res, next) => {
-    if (req.featureFlags.GRANT_BONUS_TO_PRISONERS_ENABLED === false) {
+    if (res.locals.featureFlags.GRANT_BONUS_TO_PRISONERS_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()

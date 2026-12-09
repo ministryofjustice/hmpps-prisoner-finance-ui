@@ -4,8 +4,6 @@ import AbstractPage from './abstractPage'
 export default class PrisonerSubscriptionsPage extends AbstractPage {
   readonly heading: Locator
 
-  readonly backLink: Locator
-
   readonly subscriptionsList: Locator
 
   readonly profileHeader: Locator
@@ -16,10 +14,12 @@ export default class PrisonerSubscriptionsPage extends AbstractPage {
 
   readonly currentSubscriptionsTotalCard: Locator
 
+  readonly breadcrumbs: Locator
+
   private constructor(page: Page, headerText: string) {
     super(page)
     this.heading = page.getByRole('heading', { name: headerText, exact: true })
-    this.backLink = page.getByRole('link', { name: 'Back', exact: true })
+    this.breadcrumbs = page.locator('.govuk-breadcrumbs')
 
     this.profileHeader = page.locator('.mini-profile, .hmpps-profile-banner').first()
 

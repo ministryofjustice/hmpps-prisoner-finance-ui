@@ -8,14 +8,14 @@ export default function routes(services: Services): Router {
   const prisonerHoldsRouter = Router({ mergeParams: true })
   const holdsController = new HoldsController(services)
 
-  prisonerHoldsRouter.use('/holds', (req, res, next) => {
-    if (req.featureFlags.HOLDS_ENABLED === false) {
+  prisonerHoldsRouter.use('/', (req, res, next) => {
+    if (res.locals.featureFlags.HOLDS_ENABLED === false) {
       return next(createError(404, 'Not found'))
     }
     return next()
   })
 
-  prisonerHoldsRouter.get('/holds', (req: Request, res: Response, next: NextFunction) => {
+  prisonerHoldsRouter.get('/', (req: Request, res: Response, next: NextFunction) => {
     res.locals.headerTitle = 'Holds'
     res.locals.auditPage = AuditPage.PRISONER_HOLDS
     return holdsController.getHolds(req, res, next)

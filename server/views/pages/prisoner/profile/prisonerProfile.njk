@@ -5,6 +5,7 @@
 {%- from "partials/transactions-list/macro.njk" import transactionsList -%}
 {%- from "components/summaryContainer/summaryContainer.njk" import summaryContainer -%}
 {%- from "components/card/profileAdvancesLinkCard.njk" import profileAdvancesLinkCard -%}
+{%- from "components/card/profileSubscriptionsLinkCard.njk" import profileSubscriptionsLinkCard -%}
 
 {%- from "components/actionBlock/actionBlock.njk" import actionBlock -%}
 
@@ -14,7 +15,7 @@
 
 
 {% block contentHeader %}
-  {{ dataWarningBanner(dataWarningBannerEnabled) }}
+  {{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED) }}
 {% endblock %}
 
 {% block innerContent %}
@@ -51,7 +52,7 @@
           }
         }) }}
       </li>
-      {% if holdsEnabled %}
+      {% if featureFlags.HOLDS_ENABLED %}
         <li class="govuk-grid-column-one-quarter card-group__item">
           {{ balanceCard({
             heading: "Holds",
@@ -86,20 +87,29 @@
         </div>
 
         <div class='govuk-grid-row'>
-          {% if advancesEnabled %}
+          {% if featureFlags.ADVANCES_ENABLED %}
           <div class='govuk-grid-column-one-half'>
             {{profileAdvancesLinkCard({
-                  advancesAmount: advancesAmount | penceToPound,
-                  balancesOutstanding: balancesOutstanding | penceToPound,
-                  weeklyPaymentAmount: weeklyPaymentAmount | penceToPound,
+                  advancesAmount: advanceCardContent.advancesAmount | penceToPound,
+                  balancesOutstanding: advanceCardContent.balancesOutstanding | penceToPound,
+                  weeklyPaymentAmount: advanceCardContent.weeklyPaymentAmount | penceToPound,
                   href: "/prisoner/"+prisonNumber+"/advances"
+            })}}
+          </div>
+            {% endif %}
+            {% if featureFlags.SUBSCRIPTIONS_ENABLED %}
+          <div class='govuk-grid-column-one-half'>
+            {{profileSubscriptionsLinkCard({
+                  subscriptionCount: subscriptionsCardContent.subscriptionCount,
+                  weeklyPaymentAmount: subscriptionsCardContent.weeklyPaymentAmount | penceToPound,
+                  href: "/prisoner/"+prisonNumber+"/subscriptions"
             })}}
           </div>
             {% endif %}
         </div>
     </div>
 
-    {% if actionPanelEnabled %}
+    {% if featureFlags.ACTION_PANEL_ENABLED %}
     <div class='govuk-grid-column-one-quarter'>
       {{ actionBlock({
         actions: [

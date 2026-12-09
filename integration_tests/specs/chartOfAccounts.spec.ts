@@ -91,8 +91,6 @@ test.describe('Chart of accounts', () => {
     ]
 
     test.beforeEach(async () => {
-      await prisonRegisterApi.stubGetPrisonNames()
-
       const caseLoadId = 'LEI'
       await prisonerFinanceApi.stubGetPrisonerTransactionsByPrisonNumber(caseLoadId, transactionPayload, {
         subAccountReference: '2501:CANT',
@@ -100,6 +98,7 @@ test.describe('Chart of accounts', () => {
     })
 
     test('should display list transactions for sub account', async ({ page }) => {
+      await prisonRegisterApi.stubGetPrisonNames()
       const prisonChartOfAccountsTransactionsPage = await PrisonChartOfAccountsTransactionsPage.load(page, '2501:CANT')
 
       await expect(prisonChartOfAccountsTransactionsPage.transactionList).toBeVisible()

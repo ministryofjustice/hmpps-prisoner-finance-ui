@@ -36,9 +36,9 @@ export default function routes(services: Services): Router {
   })
 
   prisonerRouter.use('/:prisonNumber/account', prisonerTransactionsRouter(services))
-  prisonerRouter.use('/:prisonNumber', prisonerHoldsRouter(services))
-  prisonerRouter.use('/:prisonNumber', prisonerAdvancesRouter(services))
-  prisonerRouter.use('/:prisonNumber', prisonerSubscriptionsRouter(services))
+  prisonerRouter.use('/:prisonNumber/holds', prisonerHoldsRouter(services))
+  prisonerRouter.use('/:prisonNumber/advances', prisonerAdvancesRouter(services))
+  prisonerRouter.use('/:prisonNumber/subscriptions', prisonerSubscriptionsRouter(services))
   prisonerRouter.use('/:prisonNumber/money/credit-a-prisoner', creditAPrisonerRouter(services))
 
   return prisonerRouter

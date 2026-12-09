@@ -16,6 +16,7 @@ import { PrisonerTransactionResponse } from '../../server/interfaces/PrisonerTra
 import { HoldTypeString } from '../../server/interfaces/HoldTypeString'
 import { resetStubs } from '../mockApis/wiremock'
 import { login, validateBreadcrumbs } from '../testUtils'
+import * as prisonerFinanceSubscriptionsApi from '../mockApis/prisonerFinanceSubscriptionsApi'
 
 test.describe('Show holds for prisoner', () => {
   const prisonNumber = 'A9971EC'
@@ -183,6 +184,10 @@ test.describe('Show holds for prisoner', () => {
     await prisonerFinanceApi.stubGetSubAccountBalance(prisonNumber, 'SAVINGS', balancePayload[2])
     await prisonerFinanceHoldsApi.stubGetHoldsBalance(prisonNumber)
     await prisonerFinanceAdvancesApi.stubGetAdvancesBalance(prisonNumber)
+    await prisonerFinanceSubscriptionsApi.stubGetSubscriptionsSummary(prisonNumber, {
+      weeklyPaymentAmount: 80,
+      subscriptionCount: 2,
+    })
   }
 
   const mockBalancePayload = {
@@ -220,7 +225,7 @@ test.describe('Show holds for prisoner', () => {
 
     const holdCard = profilePage.getBalanceCardFor('Holds')
 
-    const holdCardLink = await holdCard.getByRole('link')
+    const holdCardLink = holdCard.getByRole('link')
 
     await holdCardLink.click()
 

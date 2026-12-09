@@ -6,11 +6,10 @@
 {%- from "components/balanceCard/balanceCard.njk" import balanceCard -%}
 
 {%- set pageTitle = headerTitle -%}
-{%- set backUrl = "/prisoner/" + prisonNumber -%}
 
 
 {% block contentHeader %}
-  {{ dataWarningBanner(dataWarningBannerEnabled) }}
+  {{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED) }}
 {% endblock %}
 
 {% block innerContent %}
