@@ -3,7 +3,7 @@ import createError from 'http-errors'
 import ChartOfAccountsController from '../../controllers/prison/chartOfAccounts/chartOfAccountsController'
 import { AuditPage } from '../../services/auditService'
 import { Services } from '../../services'
-import TransactionsController from '../../controllers/prisoner/transactions/transactionsController'
+import TransactionsController from '../../controllers/transactions/transactionsController'
 
 export default function routes(services: Services): Router {
   const chartOfAccountsRouter = Router({ mergeParams: true })

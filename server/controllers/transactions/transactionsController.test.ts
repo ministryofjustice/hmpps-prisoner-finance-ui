@@ -13,7 +13,7 @@ import FeatureFlagService from '../../../services/featureFlagService'
 import PrisonerFinanceHoldsService from '../../../services/prisonerFinanceHoldsService'
 import PrisonerFinanceAdvancesService from '../../../services/prisonerFinanceAdvancesService'
 import PrisonerFinanceSubscriptionsService from '../../../services/prisonerFinanceSubscriptionsService'
-import TransactionsController from './transactionsController'
+import TransactionsController from '../../transactions/transactionsController'
 
 jest.mock('../../../applicationInfo')
 jest.mock('../../../services/auditService')

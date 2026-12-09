@@ -2,17 +2,17 @@ import createError from 'http-errors'
 import { NextFunction, Request, Response } from 'express'
 import { format, parse } from 'date-fns'
 import qs from 'qs'
-import { Services } from '../../../services'
-import { SubjectType } from '../../../services/auditService'
-import { buildMojSelectedFilter } from '../../../utils/mojFilterHelper'
-import { formatValidationErrors, transactionsFilterSchema } from '../../../validators/transactionsFilterValidator'
-import { PrisonerTransactionResponse } from '../../../interfaces/PrisonerTransactionResponse'
-import buildPaginationItems from '../../../utils/mojPaginationHelper'
-import { PrisonerHoldsBalanceResponse } from '../../../interfaces/PrisonerHoldsBalanceResponse'
-import { formatDate } from '../../../utils/formatUtils'
-import arrayToCSV from '../../../utils/csv'
-import { formatDateToISO, penceToPound } from '../../../utils/utils'
-import config from '../../../config'
+import { Services } from '../../services'
+import { SubjectType } from '../../services/auditService'
+import { buildMojSelectedFilter } from '../../utils/mojFilterHelper'
+import { formatValidationErrors, transactionsFilterSchema } from '../../validators/transactionsFilterValidator'
+import { PrisonerTransactionResponse } from '../../interfaces/PrisonerTransactionResponse'
+import buildPaginationItems from '../../utils/mojPaginationHelper'
+import { PrisonerHoldsBalanceResponse } from '../../interfaces/PrisonerHoldsBalanceResponse'
+import { formatDate } from '../../utils/formatUtils'
+import arrayToCSV from '../../utils/csv'
+import { formatDateToISO, penceToPound } from '../../utils/utils'
+import config from '../../config'
 
 const transactionFilterConfig = {
   startDate: { label: 'Start date', category: 'Date' },
@@ -93,7 +93,7 @@ class TransactionsController {
       const printTransactionsParams = new URLSearchParams(printTransactionsQuery).toString()
       const printTransactionQueryString = printTransactionsParams ? `?${printTransactionsParams}` : ''
 
-      res.render('pages/prisoner/transactions/prisonerTransactions', {
+      res.render('pages/transactions/prisonerTransactions', {
         prisonNumber,
         headerTitle: headerTitle ?? 'Transactions for all sub accounts',
         applicationName: 'Transactions',

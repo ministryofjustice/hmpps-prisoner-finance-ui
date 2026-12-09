@@ -1,5 +1,5 @@
 import { Router, NextFunction, Request, Response } from 'express'
-import TransactionController from '../../../controllers/prisoner/transactions/transactionsController'
+import TransactionController from '../../../controllers/transactions/transactionsController'
 import { AuditPage } from '../../../services/auditService'
 import { Services } from '../../../services'
 
