@@ -152,7 +152,7 @@
           <div class="moj-action-bar__filter moj-action-bar__filter--no-actions"></div>
           {{ govukButton({
             text: "Download or print transactions",
-            href:  "/prisoner/" + prisonNumber + '/account/print-preview' + printTransactionQueryString,
+            href: printUrl,
             classes: "govuk-button--secondary",
             attributes: {
               "target": "_blank",

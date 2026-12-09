@@ -28,13 +28,13 @@ class TransactionsController {
   public getTransactions = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { subAccount = null, headerTitle = null } = res.locals
-      const prisonNumber = req.params.prisonNumber.toString()
+      const accountReference = (req.params.prisonNumber ?? req.params.accountReference).toString()
 
       await this.services.auditService.logPageView(res.locals.auditPage, {
         who: res.locals.user.username,
         correlationId: req.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       })
 
       const { startDate, endDate, credit, debit, page, description } = req.query as Record<string, string>
@@ -47,7 +47,7 @@ class TransactionsController {
       }
 
       const [transactionPage, accountBalance] = await this.services.prisonerFinanceService.getTransactionPage({
-        accountReference: prisonNumber,
+        accountReference,
         subAccountReference: subAccount,
         page,
         pageSize: config.defaultPageSize,
@@ -63,11 +63,11 @@ class TransactionsController {
       if (!res.locals.isPrisonSubAccount && res.locals.featureFlags.HOLDS_ENABLED && subAccount !== 'SAVINGS') {
         if (subAccount != null) {
           holdBalance = await this.services.prisonerFinanceHoldsService.getHoldsBalanceForSubAccount(
-            prisonNumber,
+            accountReference,
             subAccount,
           )
         } else {
-          holdBalance = await this.services.prisonerFinanceHoldsService.getHoldsBalance(prisonNumber)
+          holdBalance = await this.services.prisonerFinanceHoldsService.getHoldsBalance(accountReference)
         }
       }
 
@@ -93,7 +93,6 @@ class TransactionsController {
       const printTransactionQueryString = printTransactionsParams ? `?${printTransactionsParams}` : ''
 
       res.render('pages/transactions/transactions', {
-        prisonNumber,
         headerTitle: headerTitle ?? 'Transactions for all sub accounts',
         applicationName: 'Transactions',
         transactions: content,
@@ -112,7 +111,7 @@ class TransactionsController {
         hasValidationErrors: !parsedQueries.success,
         ...zodErrors,
         displayTotalBalance: !subAccount,
-        printTransactionQueryString,
+        printUrl: `/print/${accountReference}/account/print-preview${printTransactionQueryString}`,
         isPrisonSubAccount: res.locals.isPrisonSubAccount ?? false,
       })
     } catch (error) {
@@ -125,19 +124,19 @@ class TransactionsController {
   }
 
   public printTransactions = async (req: Request, res: Response, next: NextFunction) => {
-    const { firstName, lastName } = res.locals.prisonerDetails
-    const prisonNumber = req.params.prisonNumber.toString()
+    const { firstName, lastName } = res.locals?.prisonerDetails ?? {}
+    const accountReference = req.params.accountReference.toString()
     const { subAccount, startDate, endDate, credit, debit, description } = req.query as Record<string, string>
 
     await this.services.auditService.logPageView(res.locals.auditPage, {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const transactions = await this.services.prisonerFinanceService.getAccountTransactionsByReference({
-      accountReference: prisonNumber,
+      accountReference,
       subAccountReference: subAccount,
       page: '1',
       pageSize: '999999',
@@ -162,12 +161,12 @@ class TransactionsController {
     let accountBalance: number
     let statementDateString: string
     if (!subAccount) {
-      const accountBalanceResponse = await this.services.prisonerFinanceService.getAccountBalance(prisonNumber)
+      const accountBalanceResponse = await this.services.prisonerFinanceService.getAccountBalance(accountReference)
       accountBalance = accountBalanceResponse.amount
       statementDateString = accountBalanceResponse.balanceDateTime
     } else {
       const subAccountBalanceResponse = await this.services.prisonerFinanceService.getSubAccountBalance(
-        prisonNumber,
+        accountReference,
         subAccount,
       )
       accountBalance = subAccountBalanceResponse.amount
@@ -176,12 +175,12 @@ class TransactionsController {
 
     const statementDate = formatDate(statementDateString)
 
-    res.render('pages/prisoner/transactions/prisonerPrintTransactions', {
+    res.render('pages/print/printTransactions', {
       transactions: transactions.content,
       displayTotalBalance: !subAccount,
       subAccount,
       headerTitle: 'Prisoner Transaction history',
-      prisonNumber,
+      accountReference,
       firstName,
       lastName,
       startDate: startDateDisplay,
@@ -194,18 +193,18 @@ class TransactionsController {
   }
 
   public downloadTransactionsCSV = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonNumber = req.params.prisonNumber.toString()
+    const accountReference = req.params.accountReference.toString()
     const { subAccount, startDate, endDate, credit, debit, description } = req.query as Record<string, string>
 
     await this.services.auditService.logPageView(res.locals.auditPage, {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const transactions = await this.services.prisonerFinanceService.getAccountTransactionsByReference({
-      accountReference: prisonNumber,
+      accountReference,
       subAccountReference: subAccount,
       page: '1',
       pageSize: '999999',
@@ -230,7 +229,7 @@ class TransactionsController {
 
     const statementDate = formatDate(new Date(Date.now()), 'dd-MM-yyyy')
 
-    res.attachment(`transactions_${prisonNumber}_${statementDate}.csv`)
+    res.attachment(`transactions_${accountReference}_${statementDate}.csv`)
     res.type('text/csv')
     res.send(transactionsCsv)
   }

@@ -66,10 +66,10 @@ const prisonNumber = 'A124XZ'
 test.describe('', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
-    await login(page)
     await prisonRegisterApi.stubGetPrisonNames()
     await prisonerSearchApi.stubGetPrisoner(prisonNumber)
     await prisonApi.stubGetPrisonerImage()
+    await login(page)
   })
 
   test.describe('Showing transactions print preview', () => {
@@ -151,7 +151,7 @@ test.describe('', () => {
 
       await printPreviewPage.waitForLoadState()
 
-      await printPreviewPage.waitForURL(`**/prisoner/${prisonNumber}/account/print-preview**`, { timeout: 2000 })
+      await printPreviewPage.waitForURL(`**/print/${prisonNumber}/account/print-preview**`, { timeout: 2000 })
     })
   })
 
@@ -203,7 +203,7 @@ test.describe('', () => {
         await printPreviewPage.waitForLoadState()
 
         await printPreviewPage.waitForURL(
-          `**/prisoner/${prisonNumber}/account/print-preview**subAccount=${testCase.subAccountReference}**`,
+          `**/print/${prisonNumber}/account/print-preview**subAccount=${testCase.subAccountReference}**`,
           { timeout: 2000 },
         )
       })
