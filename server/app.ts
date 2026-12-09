@@ -24,6 +24,7 @@ import config from './config'
 import routes from './routes/index'
 import type { Services } from './services'
 import { setUpBreadcrumbs } from './middleware/setUpBreadcrumbs'
+import getPrisonNames from './middleware/getPrisonNames'
 
 export default function createApp(services: Services): express.Application {
   const app = express()
@@ -44,6 +45,7 @@ export default function createApp(services: Services): express.Application {
   app.use(setUpCurrentUser())
   app.use(setUpFeatureFlags(services.featureFlagService))
   app.use(setUpBreadcrumbs())
+  app.use(getPrisonNames(services))
 
   app.use(
     getFrontendComponents({

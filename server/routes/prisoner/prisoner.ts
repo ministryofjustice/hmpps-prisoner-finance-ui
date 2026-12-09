@@ -2,7 +2,6 @@ import { Request, Response, NextFunction, Router } from 'express'
 import { capitalize } from 'lodash'
 import { Services } from '../../services'
 import { getPrisonerData, populatePrisonerDetails } from '../../middleware/populatePrisonerDetails'
-import getPrisonNames from '../../middleware/getPrisonNames'
 import prisonerNotFoundHandler from '../../middleware/prisonerNotFoundHandler'
 import creditAPrisonerRouter from '../creditAPrisoner/creditAPrisoner'
 import prisonerTransactionsRouter from './transactions/prisonerTransactions'
@@ -19,13 +18,7 @@ export default function routes(services: Services): Router {
   prisonerRouter.get('/', findPrisonerController.getFindPrisoner)
 
   // default middlewares
-  prisonerRouter.use(
-    '/:prisonNumber',
-    populatePrisonerDetails(services),
-    getPrisonerData,
-    getPrisonNames(services),
-    prisonerNotFoundHandler,
-  )
+  prisonerRouter.use('/:prisonNumber', populatePrisonerDetails(services), getPrisonerData, prisonerNotFoundHandler)
   prisonerRouter.get('/:prisonNumber', prisonerProfileController(services))
 
   function formatName(firstName: string, lastName: string): string {

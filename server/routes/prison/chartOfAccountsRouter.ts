@@ -1,5 +1,4 @@
 import { Router, NextFunction, Request, Response } from 'express'
-import createError from 'http-errors'
 import ChartOfAccountsController from '../../controllers/prison/chartOfAccounts/chartOfAccountsController'
 import { AuditPage } from '../../services/auditService'
 import { Services } from '../../services'
@@ -15,6 +14,7 @@ export default function routes(services: Services): Router {
     // if (req.featureFlags.SUBSCRIPTIONS_ENABLED === false) {
     //   return next(createError(404, 'Not found'))
     // }
+
     return next()
   })
 
@@ -24,18 +24,15 @@ export default function routes(services: Services): Router {
   })
 
   chartOfAccountsRouter.get('/:subAccountReference', async (req: Request, res: Response, next: NextFunction) => {
-    /// res.locals.auditPage = AuditPage.CHART_OF_ACCOUNTS_LIST
-
-    /// return chartOfAccountsController.getPrisonSubAccountTransactions(req, res, next)
     res.locals.subAccount = req.params.subAccountReference
 
     const caseLoadId = await chartOfAccountsController.getCurrentActiveCaseload(req, res, next)
-
     req.params.prisonNumber = caseLoadId
 
+    res.locals.breadcrumbs.addItems({ text: 'Prison accounts', href: '/prison' })
     res.locals.isPrisonSubAccount = true
-    res.locals.headerTitle = `${req.params.subAccountReference} Transactions`
-    res.locals.auditPage = AuditPage.PRISONER_CASH_TRANSACTIONS
+    res.locals.headerTitle = `${req.params.subAccountReference} transactions`
+    res.locals.auditPage = AuditPage.CHART_OF_ACCOUNTS_TRANSACTIONS
     res.locals.showHolds = false
     return transactionsController.getTransactions(req, res, next)
   })

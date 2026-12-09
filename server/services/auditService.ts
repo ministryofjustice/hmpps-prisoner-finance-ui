@@ -36,6 +36,7 @@ export enum AuditPage {
 
   // Chart of accounts
   CHART_OF_ACCOUNTS_LIST = 'CHART_OF_ACCOUNTS_LIST_PAGE',
+  CHART_OF_ACCOUNTS_TRANSACTIONS = 'CHART_OF_ACCOUNTS_TRANSACTIONS_PAGE',
 }
 
 export enum SearchRequest {

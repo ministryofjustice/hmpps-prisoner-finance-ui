@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio'
 import { expect } from '@playwright/test'
 import nunjucks from 'nunjucks'
 import { setUpNunJucksFilters } from '../../../utils/nunjucksSetup'
-import AccountResponse, { SubAccountResponse } from '../../../interfaces/AccountResponse'
+import { SubAccountResponse } from '../../../interfaces/AccountResponse'
 
 describe('Prisoner Finance Component: Prison sub account list', () => {
   let njkEnv: nunjucks.Environment
@@ -40,21 +40,12 @@ describe('Prisoner Finance Component: Prison sub account list', () => {
     setUpNunJucksFilters(njkEnv)
   })
 
-  // test('Should show that there are no subscriptions', () => {
-  //   const html = renderMacro()
-  //   const $ = cheerio.load(html)
-
-  //   expect($('.subscriptions-list__empty-message').text()).toContain('No subscriptions to show')
-  //   expect($('.subscriptions').length).toBe(0)
-  // })
-
   test('Should show a list of prison sub accounts', () => {
     const html = renderMacro({
       subAccountList: [subAccountList],
     })
     const $ = cheerio.load(html)
 
-    // expect($('.subscriptions-list__empty-message').length).toBe(0)
     expect($('.prison-sub-account-list__prisonSubAccounts').length).toBe(1)
   })
 })

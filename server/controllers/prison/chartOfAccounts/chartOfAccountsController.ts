@@ -1,7 +1,5 @@
 import { NextFunction, Request, Response } from 'express'
 import { Services } from '../../../services'
-import config from '../../../config'
-import { formatValidationErrors, transactionsFilterSchema } from '../../../validators/transactionsFilterValidator'
 
 class ChartOfAccountsController {
   constructor(private readonly services: Services) {}
@@ -21,32 +19,6 @@ class ChartOfAccountsController {
 
     res.render('pages/prison/chartofaccounts/accountlist', {
       subAccountList: accountReference.subAccounts,
-    })
-  }
-
-  async getPrisonSubAccountTransactions(req: Request, res: Response, next: NextFunction) {
-    const { caseLoadId } = req.body
-    const subAccountReference = req.params.subAccountReference as string
-
-    const { startDate, endDate, credit, debit, page, description } = req.query as Record<string, string>
-
-    const parsedQueries = transactionsFilterSchema.safeParse(req.query)
-
-    const [transactionPage, accountBalance] = await this.services.prisonerFinanceService.getTransactionPage({
-      accountReference: caseLoadId,
-      subAccountReference,
-      page,
-      pageSize: config.defaultPageSize,
-      startDate,
-      endDate,
-      credit,
-      debit,
-      description,
-      hasValidationErrors: !parsedQueries.success,
-    })
-
-    res.render('pages/prison/chartofaccounts/accountTransactions', {
-      transactionsPage: [],
     })
   }
 }

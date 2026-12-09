@@ -93,7 +93,7 @@ class TransactionsController {
       const printTransactionsParams = new URLSearchParams(printTransactionsQuery).toString()
       const printTransactionQueryString = printTransactionsParams ? `?${printTransactionsParams}` : ''
 
-      res.render('pages/transactions/prisonerTransactions', {
+      res.render('pages/transactions/transactions', {
         prisonNumber,
         headerTitle: headerTitle ?? 'Transactions for all sub accounts',
         applicationName: 'Transactions',

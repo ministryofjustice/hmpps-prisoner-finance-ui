@@ -1,5 +1,4 @@
-import e, { Request, Response, NextFunction } from 'express'
-import PrisonerFinanceService from '../../../services/prisonerFinanceService'
+import e, { Request, Response } from 'express'
 import mockServices from '../../../utils/unitTestHelper'
 import ChartOfAccountsController from './chartOfAccountsController'
 import { AuditPage } from '../../../services/auditService'
@@ -103,82 +102,6 @@ describe('ChartOfAccountsController', () => {
     it('should call render and render four sub accounts', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prison/chartofaccounts/accountlist', {
         subAccountList: subAccounts,
-      })
-    })
-  })
-
-  describe('view list of sub account transactions', () => {
-    const subAccountReference = '74ea4736-d4ce-40f2-8bc3-4096f2751e5b'
-
-    const mockRes: Response = {
-      locals: {
-        user: { username: 'test-user' },
-        auditPage: AuditPage.CHART_OF_ACCOUNTS_LIST,
-      },
-      render: jest.fn(),
-      redirect: jest.fn(),
-      status: jest.fn().mockReturnThis(),
-    } as unknown as Response
-
-    const mockReq = {
-      id: 'req-id-123',
-      params: { subAccountReference },
-      protocol: 'http',
-      get: jest.fn().mockReturnValue('localhost:3000'),
-      originalUrl: `/prison/${subAccountReference}`,
-      query: {
-        page: '1',
-      },
-      user: { token: 'ABC' },
-      body: {
-        caseLoadId: 'LEI',
-      },
-    } as unknown as Request
-
-    beforeEach(() => {
-      const mockTransactions: PrisonerTransactionResponse[] = [
-        {
-          date: '10-10-2010',
-          legacyTransactionId: 123,
-          description: 'Canteen transaction',
-          credit: 10,
-          debit: 10,
-          location: 'LEI',
-          accountType: 'accountType??',
-          subAccountBalance: 100,
-          accountBalance: 20,
-        },
-      ]
-
-      const mockTransactionsPage: Page<PrisonerTransactionResponse> = {
-        content: mockTransactions,
-        totalElements: mockTransactions.length,
-        totalPages: 1,
-        pageNumber: 1,
-        pageSize: 99,
-        isLastPage: true,
-      }
-
-      const balanceResponse = { accountId: '', balanceDateTime: '', amount: 1000 }
-      mockServices.prisonerFinanceService.getTransactionPage.mockResolvedValue([mockTransactionsPage, balanceResponse])
-
-      chartOfAccountsController.getPrisonSubAccountTransactions(mockReq, mockRes, mockNext)
-    })
-
-    it('should call get transactions page for subaccount', async () => {
-      const accountReference = 'LEI'
-
-      expect(mockServices.prisonerFinanceService.getTransactionPage).toHaveBeenCalledWith({
-        accountReference,
-        subAccountReference,
-        page: '1',
-        pageSize: '25',
-        startDate: undefined,
-        endDate: undefined,
-        credit: undefined,
-        debit: undefined,
-        description: undefined,
-        hasValidationErrors: false,
       })
     })
   })

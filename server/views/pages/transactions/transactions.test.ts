@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test'
 import * as cheerio from 'cheerio'
 import nunjucks from 'nunjucks'
-import { PrisonerTransactionResponse } from '../../../../interfaces/PrisonerTransactionResponse'
-import { setUpNunJucksFilters } from '../../../../utils/nunjucksSetup'
+import { PrisonerTransactionResponse } from '../../../interfaces/PrisonerTransactionResponse'
+import { setUpNunJucksFilters } from '../../../utils/nunjucksSetup'
 
 describe('prisoner transactions page', () => {
   const payload: Array<PrisonerTransactionResponse> = [
@@ -114,6 +114,7 @@ describe('prisoner transactions page', () => {
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
     holdsEnabled: true,
     printTransactionQueryString: '?description=test',
+    isPrisonSubAccount: false,
   }
 
   const paramsWithoutLastRunningBalance = {
@@ -127,6 +128,7 @@ describe('prisoner transactions page', () => {
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
     displayTotalBalance: false,
     printTransactionQueryString: '?description=test',
+    isPrisonSubAccount: false,
   }
 
   const paramsWithoutHoldsBalanceEnabled = {
@@ -141,6 +143,7 @@ describe('prisoner transactions page', () => {
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
     holdsEnabled: false,
     printTransactionQueryString: '?description=test',
+    isPrisonSubAccount: false,
   }
 
   beforeEach(() => {
@@ -155,7 +158,7 @@ describe('prisoner transactions page', () => {
 
     setUpNunJucksFilters(njkEnv)
 
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', params)
+    const html = njkEnv.render('pages/transactions/transactions.njk', params)
 
     $ = cheerio.load(html)
   })
@@ -208,7 +211,7 @@ describe('prisoner transactions page', () => {
   })
 
   it('Should render no transactions', () => {
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', {
+    const html = njkEnv.render('pages/transactions/transactions.njk', {
       ...params,
       transactions: [],
     })
@@ -222,7 +225,7 @@ describe('prisoner transactions page', () => {
   })
 
   it('should render dash if running balance is null', () => {
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', paramsWithoutLastRunningBalance)
+    const html = njkEnv.render('pages/transactions/transactions.njk', paramsWithoutLastRunningBalance)
 
     $ = cheerio.load(html)
 
@@ -288,7 +291,7 @@ describe('prisoner transactions page', () => {
   })
 
   it('should render the page elements correctly when holds disabled', () => {
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', paramsWithoutHoldsBalanceEnabled)
+    const html = njkEnv.render('pages/transactions/transactions.njk', paramsWithoutHoldsBalanceEnabled)
 
     $ = cheerio.load(html)
 
@@ -343,7 +346,7 @@ describe('prisoner transactions page', () => {
       ...params,
     }
 
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', displayParams)
+    const html = njkEnv.render('pages/transactions/transactions.njk', displayParams)
 
     $ = cheerio.load(html)
 
@@ -372,7 +375,7 @@ describe('prisoner transactions page', () => {
       ...params,
     }
 
-    const html = njkEnv.render('pages/prisoner/transactions/prisonerTransactions.njk', displayParams)
+    const html = njkEnv.render('pages/transactions/transactions.njk', displayParams)
 
     $ = cheerio.load(html)
 

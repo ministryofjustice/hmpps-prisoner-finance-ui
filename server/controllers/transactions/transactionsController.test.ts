@@ -1,30 +1,30 @@
 import { PermissionsService } from '@ministryofjustice/hmpps-prison-permissions-lib'
 import e, { Request, Response } from 'express'
-import { ApplicationInfo } from '../../../applicationInfo'
-import AuditService, { AuditPage, SubjectType } from '../../../services/auditService'
-import PrisonerFinanceService from '../../../services/prisonerFinanceService'
-import PrisonRegisterService from '../../../services/prisonRegisterService'
-import PrisonerSearchService from '../../../services/prisonerSearchService'
-import { AccountBalanceResponse } from '../../../interfaces/AccountBalanceResponse'
-import { PrisonerTransactionResponse } from '../../../interfaces/PrisonerTransactionResponse'
-import { Page } from '../../../interfaces/Pageable'
-import PrisonApiService from '../../../services/prisonApiService'
-import FeatureFlagService from '../../../services/featureFlagService'
-import PrisonerFinanceHoldsService from '../../../services/prisonerFinanceHoldsService'
-import PrisonerFinanceAdvancesService from '../../../services/prisonerFinanceAdvancesService'
-import PrisonerFinanceSubscriptionsService from '../../../services/prisonerFinanceSubscriptionsService'
-import TransactionsController from '../../transactions/transactionsController'
+import { ApplicationInfo } from '../../applicationInfo'
+import AuditService, { AuditPage, SubjectType } from '../../services/auditService'
+import PrisonerFinanceService from '../../services/prisonerFinanceService'
+import PrisonRegisterService from '../../services/prisonRegisterService'
+import PrisonerSearchService from '../../services/prisonerSearchService'
+import { AccountBalanceResponse } from '../../interfaces/AccountBalanceResponse'
+import { PrisonerTransactionResponse } from '../../interfaces/PrisonerTransactionResponse'
+import { Page } from '../../interfaces/Pageable'
+import PrisonApiService from '../../services/prisonApiService'
+import FeatureFlagService from '../../services/featureFlagService'
+import PrisonerFinanceHoldsService from '../../services/prisonerFinanceHoldsService'
+import PrisonerFinanceAdvancesService from '../../services/prisonerFinanceAdvancesService'
+import PrisonerFinanceSubscriptionsService from '../../services/prisonerFinanceSubscriptionsService'
+import TransactionsController from './transactionsController'
 
-jest.mock('../../../applicationInfo')
-jest.mock('../../../services/auditService')
-jest.mock('../../../services/prisonerFinanceService')
-jest.mock('../../../services/prisonerSearchService')
-jest.mock('../../../services/prisonRegisterService')
-jest.mock('../../../services/prisonApiService')
+jest.mock('../../applicationInfo')
+jest.mock('../../services/auditService')
+jest.mock('../../services/prisonerFinanceService')
+jest.mock('../../services/prisonerSearchService')
+jest.mock('../../services/prisonRegisterService')
+jest.mock('../../services/prisonApiService')
 jest.mock('@ministryofjustice/hmpps-prison-permissions-lib')
-jest.mock('../../../services/prisonerFinanceHoldsService')
-jest.mock('../../../services/prisonerFinanceAdvancesService')
-jest.mock('../../../services/prisonerFinanceSubscriptionsService')
+jest.mock('../../services/prisonerFinanceHoldsService')
+jest.mock('../../services/prisonerFinanceAdvancesService')
+jest.mock('../../services/prisonerFinanceSubscriptionsService')
 
 describe('TransactionsController', () => {
   const applicationInfo = {} as unknown as jest.Mocked<ApplicationInfo>
@@ -195,7 +195,7 @@ describe('TransactionsController', () => {
     })
 
     it(`Should call render  - ${testValues.headerTitle}`, () => {
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerTransactions', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
         prisonNumber: mockReq.params.prisonNumber,
         headerTitle: testValues.headerTitle,
         applicationName: 'Transactions',
@@ -215,7 +215,7 @@ describe('TransactionsController', () => {
         displayTotalBalance: false,
         holdsEnabled: true,
         printTransactionQueryString: expect.anything(),
-        isPrisonSubAccount: false
+        isPrisonSubAccount: false,
       })
     })
 
@@ -407,7 +407,7 @@ describe('TransactionsController', () => {
     })
 
     it('Should call render', () => {
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerTransactions', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
         prisonNumber: mockReq.params.prisonNumber,
         headerTitle: 'Transactions for all sub accounts',
         applicationName: 'Transactions',
@@ -427,6 +427,7 @@ describe('TransactionsController', () => {
         displayTotalBalance: true,
         holdsEnabled: true,
         printTransactionQueryString: expect.anything(),
+        isPrisonSubAccount: false,
       })
     })
   })
