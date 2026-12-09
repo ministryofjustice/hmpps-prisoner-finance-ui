@@ -1,11 +1,12 @@
 import { expect } from '@playwright/test'
 import * as cheerio from 'cheerio'
-import nunjucks from 'nunjucks'
 import { PrisonerTransactionResponse } from '../../../../interfaces/PrisonerTransactionResponse'
-import { setUpNunJucksFilters } from '../../../../utils/nunjucksSetup'
+import renderView from '../../../../testutils/renderView'
 
 describe('prisoner profile page', () => {
-  const payload: Array<PrisonerTransactionResponse> = [
+  const template = 'pages/prisoner/profile/prisonerProfile.njk'
+
+  const transactions: Array<PrisonerTransactionResponse> = [
     {
       date: '2026-03-10T10:43:28.094Z',
       legacyTransactionId: 123,
@@ -63,7 +64,7 @@ describe('prisoner profile page', () => {
     },
   ]
 
-  const payloadWithoutLastRunningBalance: Array<PrisonerTransactionResponse> = [
+  const transactionsWithoutLastRunningBalance: Array<PrisonerTransactionResponse> = [
     {
       date: '2026-03-10T10:43:28.094Z',
       legacyTransactionId: 123,
@@ -122,46 +123,10 @@ describe('prisoner profile page', () => {
   ]
 
   let $: cheerio.CheerioAPI
-  let njkEnv: nunjucks.Environment
 
-  const paramsWithoutActionPanel = {
+  const params = {
     applicationName: 'Hmpps Prisoner Finance Ui',
-    transactions: payload,
-    subAccountBalances: {
-      spends: { amount: 1234 },
-      privateCash: { amount: 3456 },
-      savings: { amount: 0 },
-      holds: { amount: 10 },
-    },
-    prisonerDetails: {
-      firstName: 'John',
-      lastName: 'Smith',
-      prisonerNumber: 'AB123456',
-      cellLocation: 'RECP',
-      csra: 'Standard',
-      category: 'C',
-      currentIncentive: {
-        level: {
-          code: 'STD',
-          description: 'Standard',
-        },
-      },
-    },
-    prisonNumber: 'AB123456',
-    actionPanelEnabled: false,
-  }
-
-  const paramsWithFeatureFlags = {
-    ...paramsWithoutActionPanel,
-    actionPanelEnabled: true,
-    holdsEnabled: true,
-    advancesEnabled: true,
-    subscriptionsEnabled: true,
-  }
-
-  const paramsWithoutLastRunningBalance = {
-    applicationName: 'Hmpps Prisoner Finance Ui',
-    transactions: payloadWithoutLastRunningBalance,
+    transactions,
     subAccountBalances: {
       spends: { amount: 1234 },
       privateCash: { amount: 3456 },
@@ -186,20 +151,7 @@ describe('prisoner profile page', () => {
   }
 
   beforeAll(() => {
-    njkEnv = nunjucks.configure(
-      ['server/views', 'node_modules/govuk-frontend/dist', 'node_modules/@ministryofjustice/frontend/'],
-      {
-        autoescape: true,
-        trimBlocks: true,
-        lstripBlocks: true,
-      },
-    )
-
-    setUpNunJucksFilters(njkEnv)
-
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', paramsWithoutActionPanel)
-
-    $ = cheerio.load(html)
+    $ = renderView({ template, params })
   })
 
   it("should render prisoner's profile header", () => {
@@ -234,11 +186,7 @@ describe('prisoner profile page', () => {
   })
 
   it('should render a balance card for Holds, Spends, Private cash, Savings', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
-      ...paramsWithFeatureFlags,
-      transactions: [],
-    })
-    $ = cheerio.load(html)
+    $ = renderView({ template, params, flagOverrides: { HOLDS_ENABLED: true } })
 
     const balanceCards = $('.hmpps-balance-card')
 
@@ -258,21 +206,20 @@ describe('prisoner profile page', () => {
   })
 
   it('should render no transactions', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
-      ...paramsWithoutActionPanel,
-      transactions: [],
-    })
-
-    const cheerioPage = cheerio.load(html)
-    const noTransactionsMessage = cheerioPage('[data-testid="no-transactions-message"]')
+    const paramsWithOverrides = { ...params, transactions: [] as PrisonerTransactionResponse[] }
+    $ = renderView({ template, params: paramsWithOverrides })
+    const noTransactionsMessage = $('[data-testid="no-transactions-message"]')
     expect(noTransactionsMessage.length).not.toBe(0)
     expect(noTransactionsMessage.text()).toContain('No transactions found')
   })
 
   it('should render dash if running balance is null', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', paramsWithoutLastRunningBalance)
+    const paramsWithOverrides = { ...params, transactions: transactionsWithoutLastRunningBalance }
 
-    $ = cheerio.load(html)
+    $ = renderView({
+      template,
+      params: paramsWithOverrides,
+    })
 
     const transactionsList = $('.transactions-list')
 
@@ -308,12 +255,7 @@ describe('prisoner profile page', () => {
   })
 
   it('when the feature flag is true, should render the actions menu', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
-      ...paramsWithFeatureFlags,
-      transactions: [],
-    })
-
-    $ = cheerio.load(html)
+    $ = renderView({ template, params, flagOverrides: { ACTION_PANEL_ENABLED: true } })
 
     const actionMenu = $('.hmpps-actions-block')
 
@@ -346,24 +288,14 @@ describe('prisoner profile page', () => {
   })
 
   it('when the feature flag is true, should render the advance card', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
-      ...paramsWithFeatureFlags,
-      transactions: [],
-    })
-
-    $ = cheerio.load(html)
+    $ = renderView({ template, params, flagOverrides: { ADVANCES_ENABLED: true } })
 
     const advanceCard = $('.advances-link-card')
     expect(advanceCard).toHaveLength(1)
   })
 
   it('when the feature flag is true, should render the subscriptions card', () => {
-    const html = njkEnv.render('pages/prisoner/profile/prisonerProfile.njk', {
-      ...paramsWithFeatureFlags,
-      transactions: [],
-    })
-
-    $ = cheerio.load(html)
+    $ = renderView({ template, params, flagOverrides: { SUBSCRIPTIONS_ENABLED: true } })
 
     const subscriptionsCard = $('.subscriptions-link-card')
     expect(subscriptionsCard).toHaveLength(1)

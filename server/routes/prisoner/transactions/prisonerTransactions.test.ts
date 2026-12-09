@@ -19,9 +19,9 @@ jest.mock('../../../services/prisonRegisterService')
 jest.mock('../../../services/prisonApiService')
 jest.mock('@ministryofjustice/hmpps-prison-permissions-lib')
 jest.mock('../../../services/prisonerFinanceHoldsService')
+jest.mock('../../../services/featureFlagService')
 
 const featureFlagService = new FeatureFlagService() as jest.Mocked<FeatureFlagService>
-
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 const prisonerFinanceService = new PrisonerFinanceService(null) as jest.Mocked<PrisonerFinanceService>
 const prisonerSearchService = new PrisonerSearchService(null) as jest.Mocked<PrisonerSearchService>
@@ -34,8 +34,6 @@ let app: Express
 
 describe('Prisoners', () => {
   beforeEach(() => {
-    featureFlagService.isFeatureEnabled.mockReturnValue(Promise.resolve(true))
-
     mockPermissions(undefined, { [PrisonerMoneyPermission.read]: true })
 
     prisonerSearchService.getPrisoner.mockResolvedValue({
@@ -98,12 +96,11 @@ describe('Prisoners', () => {
     headerTitle: string,
     auditPage: AuditPage,
     isSubAccountPage: boolean,
-    showHolds: boolean,
   ) => {
     const balanceResponse = { accountId: '', balanceDateTime: '', amount: 1000 }
     prisonerFinanceService.getTransactionPage.mockResolvedValue([emptyPageTransactionsResponse, balanceResponse])
 
-    if (isSubAccountPage && showHolds) {
+    if (isSubAccountPage) {
       prisonerFinanceHoldsService.getHoldsBalanceForSubAccount.mockResolvedValue({
         amount: 10,
         balanceDateTime: '',
@@ -184,7 +181,6 @@ describe('Prisoners', () => {
         'Transactions for all sub accounts',
         AuditPage.PRISONER_TRANSACTIONS,
         false,
-        null,
       )
     })
 
@@ -207,7 +203,6 @@ describe('Prisoners', () => {
         `/prisoner/${prisonNumber}/account/private-cash`,
         'Private cash transactions',
         AuditPage.PRISONER_CASH_TRANSACTIONS,
-        true,
         true,
       )
     })
@@ -235,7 +230,6 @@ describe('Prisoners', () => {
         'Spends transactions',
         AuditPage.PRISONER_SPENDS_TRANSACTIONS,
         true,
-        true,
       )
     })
 
@@ -262,7 +256,6 @@ describe('Prisoners', () => {
         'Savings transactions',
         AuditPage.PRISONER_SAVINGS_TRANSACTIONS,
         true,
-        false,
       )
     })
 

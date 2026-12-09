@@ -35,17 +35,13 @@ class PrisonerController {
       res.render('pages/prisoner/profile/prisonerProfile', {
         prisonNumber,
         transactions: transactions.content.slice(0, 5),
-        actionPanelEnabled: req.featureFlags.ACTION_PANEL_ENABLED,
         subAccountBalances: {
           spends: subAccountBalances.SPENDS,
           privateCash: subAccountBalances.CASH,
           savings: subAccountBalances.SAVINGS,
           holds: holdBalance,
         },
-        holdsEnabled: req.featureFlags.HOLDS_ENABLED,
-        advancesEnabled: req.featureFlags.ADVANCES_ENABLED,
         advanceCardContent: advancesBalances,
-        subscriptionsEnabled: req.featureFlags.SUBSCRIPTIONS_ENABLED,
         subscriptionsCardContent: subscriptionsSummary,
       })
     } catch (error) {

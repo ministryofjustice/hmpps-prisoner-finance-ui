@@ -61,7 +61,7 @@ class TransactionsController {
 
       let holdBalance: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
 
-      if (res.locals.showHolds) {
+      if (res.locals.featureFlags.HOLDS_ENABLED && subAccount !== 'SAVINGS') {
         if (subAccount != null) {
           holdBalance = await this.services.prisonerFinanceHoldsService.getHoldsBalanceForSubAccount(
             prisonNumber,
@@ -113,7 +113,6 @@ class TransactionsController {
         hasValidationErrors: !parsedQueries.success,
         ...zodErrors,
         displayTotalBalance: !subAccount,
-        holdsEnabled: res.locals.showHolds,
         printTransactionQueryString,
       })
     } catch (error) {

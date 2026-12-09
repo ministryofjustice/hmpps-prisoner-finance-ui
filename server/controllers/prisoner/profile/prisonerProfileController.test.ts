@@ -121,12 +121,6 @@ describe('PrisonerProfileController', () => {
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
-      featureFlags: {
-        ACTION_PANEL_ENABLED: false,
-        SUBSCRIPTIONS_ENABLED: true,
-        ADVANCES_ENABLED: true,
-        HOLDS_ENABLED: true,
-      },
     } as unknown as Request
 
     const mockTransactions: PrisonerTransactionResponse[] = [
@@ -268,10 +262,6 @@ describe('PrisonerProfileController', () => {
             subscriptionCount: 2,
             weeklyPaymentAmount: 50,
           },
-          actionPanelEnabled: false,
-          subscriptionsEnabled: true,
-          advancesEnabled: true,
-          holdsEnabled: true,
         })
       })
     })

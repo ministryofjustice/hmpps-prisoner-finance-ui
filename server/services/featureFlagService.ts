@@ -35,7 +35,7 @@ export default class FeatureFlagService {
   }
 }
 
-type FeatureFlags = {
+export type FeatureFlags = {
   GRANT_BONUS_TO_PRISONERS_ENABLED: boolean
   CREDIT_ACCOUNT_ENABLED: boolean
   DATA_WARNING_BANNER_ENABLED: boolean
@@ -45,8 +45,18 @@ type FeatureFlags = {
   SUBSCRIPTIONS_ENABLED: boolean
 }
 
+export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
+  GRANT_BONUS_TO_PRISONERS_ENABLED: false,
+  CREDIT_ACCOUNT_ENABLED: false,
+  DATA_WARNING_BANNER_ENABLED: false,
+  ACTION_PANEL_ENABLED: false,
+  HOLDS_ENABLED: false,
+  ADVANCES_ENABLED: false,
+  SUBSCRIPTIONS_ENABLED: false,
+}
+
 declare module 'express-serve-static-core' {
-  interface Request {
+  interface Locals {
     featureFlags: FeatureFlags
   }
 }
