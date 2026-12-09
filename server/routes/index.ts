@@ -21,7 +21,6 @@ export default function routes(services: Services): Router {
       correlationId: req.id,
     })
 
-
     res.render('pages/index')
   })
 

@@ -12,7 +12,6 @@ import { HmppsUser } from '../../interfaces/hmppsUser'
 import setUpWebSession from '../../middleware/setUpWebSession'
 import HmppsAuditClient from '../../data/hmppsAuditClient'
 import FeatureFlagService, { DEFAULT_FEATURE_FLAGS, FeatureFlags } from '../../services/featureFlagService'
-import setUpFeatureFlags from '../../middleware/setUpFeatureFlags'
 import { setUpBreadcrumbs } from '../../middleware/setUpBreadcrumbs'
 
 jest.mock('../../services/auditService')
@@ -62,7 +61,7 @@ function appSetup(
     }
 
     const featureFlagsAllOn = Object.fromEntries(
-      Object.entries(DEFAULT_FEATURE_FLAGS).map(([flag, bool]) => [flag, true]),
+      Object.entries(DEFAULT_FEATURE_FLAGS).map(([flagName, _]) => [flagName, true]),
     ) as FeatureFlags
 
     res.locals = {
@@ -76,11 +75,10 @@ function appSetup(
       applicationName: '',
       environmentName: '',
       environmentNameColour: '',
-      featureFlags: featureFlagsAllOn
+      featureFlags: featureFlagsAllOn,
     }
     next()
   })
-
 
   app.use(setUpBreadcrumbs())
   app.use((req, _res, next) => {

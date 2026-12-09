@@ -18,22 +18,18 @@ const renderView = <T extends Record<string, unknown>>({
   template,
   params,
   flagOverrides = {},
-  paramsOverrides = {},
 }: {
   template: string
   params?: T
   flagOverrides?: Partial<FeatureFlags>
-  paramsOverrides?: Record<string, unknown>
 }): cheerio.CheerioAPI => {
   const html = njkEnv.render(template, {
     applicationName: 'Hmpps Prisoner Finance Ui',
     ...params,
-    ...paramsOverrides,
     featureFlags: {
       ...DEFAULT_FEATURE_FLAGS,
       ...flagOverrides,
     },
-
   })
 
   return cheerio.load(html)

@@ -13,7 +13,7 @@
 {%- set pageTitle = headerTitle -%}
 
 {% block contentHeader %}
-  {{ dataWarningBanner(dataWarningBannerEnabled) }}
+  {{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED) }}
 {% endblock %}
 
 {% block innerContent %}

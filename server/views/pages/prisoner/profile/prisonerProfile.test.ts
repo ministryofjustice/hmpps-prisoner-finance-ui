@@ -206,17 +206,19 @@ describe('prisoner profile page', () => {
   })
 
   it('should render no transactions', () => {
-    $ = renderView({ template, params, paramsOverrides: { transactions: [] } })
+    const paramsWithOverrides = { ...params, transactions: [] as PrisonerTransactionResponse[] }
+    $ = renderView({ template, params: paramsWithOverrides })
     const noTransactionsMessage = $('[data-testid="no-transactions-message"]')
     expect(noTransactionsMessage.length).not.toBe(0)
     expect(noTransactionsMessage.text()).toContain('No transactions found')
   })
 
   it('should render dash if running balance is null', () => {
+    const paramsWithOverrides = { ...params, transactions: transactionsWithoutLastRunningBalance }
+
     $ = renderView({
       template,
-      params,
-      paramsOverrides: { transactions: transactionsWithoutLastRunningBalance },
+      params: paramsWithOverrides,
     })
 
     const transactionsList = $('.transactions-list')

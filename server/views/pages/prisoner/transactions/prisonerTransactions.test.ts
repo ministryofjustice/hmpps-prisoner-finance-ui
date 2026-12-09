@@ -1,8 +1,6 @@
 import { expect } from '@playwright/test'
 import * as cheerio from 'cheerio'
-import nunjucks from 'nunjucks'
 import { PrisonerTransactionResponse } from '../../../../interfaces/PrisonerTransactionResponse'
-import { setUpNunJucksFilters } from '../../../../utils/nunjucksSetup'
 import renderView from '../../../../testutils/renderView'
 
 describe('prisoner transactions page', () => {
@@ -101,7 +99,6 @@ describe('prisoner transactions page', () => {
   ]
 
   let $: cheerio.CheerioAPI
-  let njkEnv: nunjucks.Environment
   const prisonNumber = 'A12345'
   const params = {
     prisonNumber,
@@ -170,7 +167,8 @@ describe('prisoner transactions page', () => {
   })
 
   it('Should render no transactions', () => {
-    $ = renderView({ template, params, paramsOverrides: { transactions: [] } })
+    const paramsWithOverrides = { ...params, transactions: [] as PrisonerTransactionResponse[] }
+    $ = renderView({ template, params: paramsWithOverrides })
     const noTransactionsMessage = $('[data-testid="no-transactions-message"]')
 
     expect($('.transactions-list').length).toBe(0)
@@ -179,10 +177,14 @@ describe('prisoner transactions page', () => {
   })
 
   it('should render dash if running balance is null', () => {
+    const paramsWithOverrides = {
+      ...params,
+      transactions: transactionsWithoutLastRunningBalance,
+      displayTotalBalance: false,
+    }
     $ = renderView({
       template,
-      params,
-      paramsOverrides: { transactions: transactionsWithoutLastRunningBalance, displayTotalBalance: false },
+      params: paramsWithOverrides,
     })
 
     const transactionsList = $('.transactions-list')
@@ -298,20 +300,22 @@ describe('prisoner transactions page', () => {
   it('should display the description property if it has been populated', () => {
     const expectedDescription = 'Hello world'
 
-    const paramsOverrides = {
+    const paramsWithOverrides = {
+      ...params,
       filters: {
         description: expectedDescription,
       },
     }
 
-    $ = renderView({ template, params, paramsOverrides })
+    $ = renderView({ template, params: paramsWithOverrides })
 
     const actualDescription = $('[id="descriptionFilter"]').val()
     expect(actualDescription).toBe(expectedDescription)
   })
 
   it('should display the "clear filter" button if selected', () => {
-    const paramsOverrides = {
+    const paramsWithOverrides = {
+      ...params,
       filters: {
         description: '',
         selectedFilters: [
@@ -330,7 +334,7 @@ describe('prisoner transactions page', () => {
       },
     }
 
-    $ = renderView({ template, params, paramsOverrides })
+    $ = renderView({ template, params: paramsWithOverrides })
 
     const firstFilterTagContent = $('.moj-filter__tag').first().text()
     expect(firstFilterTagContent).toContain('Description')

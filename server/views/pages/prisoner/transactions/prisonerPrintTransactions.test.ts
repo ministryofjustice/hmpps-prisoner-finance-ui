@@ -91,10 +91,10 @@ describe('Prisoner print transactions page', () => {
     'Should render the transaction title of "Transaction history for $expectedSuffix" when subaccount is $subAccount',
     ({ subAccount, expectedSuffix }) => {
       const expectedTableTitle = `Transaction history for ${expectedSuffix}`
+      const paramsWithOverrides = { ...params, subAccount }
       const $ = renderView({
         template,
-        params,
-        paramsOverrides: { subAccount },
+        params: paramsWithOverrides,
       })
 
       const actualTableTitle = $('h3').text()
@@ -111,10 +111,10 @@ describe('Prisoner print transactions page', () => {
     'Should render the balance summary field "Balance for $expectedSuffix" when subaccount is $subAccount',
     ({ subAccount, expectedSuffix }) => {
       const expectedSummaryField = `Balance for ${expectedSuffix}`
+      const paramsWithOverrides = { ...params, subAccount }
       const $ = renderView({
         template,
-        params,
-        paramsOverrides: { subAccount },
+        params: paramsWithOverrides,
       })
 
       const actualSummaryField = $($('.govuk-summary-list__key')[4]).text()

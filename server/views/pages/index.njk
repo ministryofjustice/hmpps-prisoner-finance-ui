@@ -6,7 +6,7 @@
 {%- set pageTitle = "Prisoner Finance" -%}
 
 {% block contentHeader %}
-  {{ dataWarningBanner(dataWarningBannerEnabled, true) }}
+  {{ dataWarningBanner(featureFlags.DATA_WARNING_BANNER_ENABLED, true) }}
 {% endblock %}
 
 {% block innerContent %}
@@ -20,7 +20,7 @@
       }) }}
     </div>
 
-  {% if featureFlags.GRANT_BONUS_TO_PRISONER_ENABLED %}
+  {% if featureFlags.GRANT_BONUS_TO_PRISONERS_ENABLED %}
     <div class="govuk-grid-column-one-third card-group__item">
       {{ card({
         "href": "/grant-bonus-to-prisoners",
