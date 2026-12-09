@@ -43,6 +43,7 @@ export type FeatureFlags = {
   HOLDS_ENABLED: boolean
   ADVANCES_ENABLED: boolean
   SUBSCRIPTIONS_ENABLED: boolean
+  CHART_OF_ACCOUNTS_ENABLED: boolean
 }
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
@@ -53,6 +54,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   HOLDS_ENABLED: false,
   ADVANCES_ENABLED: false,
   SUBSCRIPTIONS_ENABLED: false,
+  CHART_OF_ACCOUNTS_ENABLED: false,
 }
 
 declare module 'express-serve-static-core' {

@@ -1,4 +1,5 @@
 import { Router, NextFunction, Request, Response } from 'express'
+import createError from 'http-errors'
 import ChartOfAccountsController from '../../controllers/prison/chartOfAccounts/chartOfAccountsController'
 import { AuditPage } from '../../services/auditService'
 import { Services } from '../../services'
@@ -11,9 +12,9 @@ export default function routes(services: Services): Router {
   const transactionsController = new TransactionsController(services)
 
   chartOfAccountsRouter.use('/', (req, res, next) => {
-    // if (req.featureFlags.SUBSCRIPTIONS_ENABLED === false) {
-    //   return next(createError(404, 'Not found'))
-    // }
+    if (res.locals.featureFlags.CHART_OF_ACCOUNTS_ENABLED === false) {
+      return next(createError(404, 'Not found'))
+    }
 
     return next()
   })
@@ -27,7 +28,7 @@ export default function routes(services: Services): Router {
     res.locals.subAccount = req.params.subAccountReference
 
     const caseLoadId = await chartOfAccountsController.getCurrentActiveCaseload(req, res, next)
-    req.params.prisonNumber = caseLoadId
+    req.params.accountReference = caseLoadId
 
     res.locals.breadcrumbs.addItems({ text: 'Prison accounts', href: '/prison' })
     res.locals.isPrisonSubAccount = true
