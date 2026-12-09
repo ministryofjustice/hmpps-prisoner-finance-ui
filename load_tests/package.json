@@ -1,0 +1,19 @@
+{
+  "name": "prisoner-finance-load-tests",
+  "version": "0.0.1",
+  "description": "A suite of gatling tests for performance testing",
+  "type": "module",
+  "repository": "git@github.com:ministryofjustice/hmpps-prisoner-finance-ui.git",
+  "main": "index.js",
+  "scripts": {
+  },
+  "devDependencies": {
+    "@gatling.io/cli": "3.16.1",
+    "@gatling.io/core": "3.16.1",
+    "@gatling.io/http": "3.16.1",
+    "@types/node": "^26.6.4",
+    "dotenv-cli": "^10.0.0",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT"
+}

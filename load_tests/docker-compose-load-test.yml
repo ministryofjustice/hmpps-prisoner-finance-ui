@@ -1,0 +1,243 @@
+services:
+# PF API
+  hmpps-prisoner-finance-api:
+    image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-api:latest
+    networks:
+      - hmpps
+    container_name: hmpps-prisoner-finance-api
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ping"]
+    environment:
+      - SERVER_PORT=8080
+      - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_SERVER=hmpps-prisoner-finance-api-db:5433
+      - DB_NAME=prisoner-finance-api
+      - DB_USER=postgres
+      - DB_PASS=postgres
+
+
+  hmpps-prisoner-finance-api-db:
+    container_name: hmpps-prisoner-finance-api-db
+    image: postgres:16.15
+    restart: always
+    networks:
+      - hmpps
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=prisoner-finance-api
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# GL
+  hmpps-prisoner-finance-general-ledger-api:
+    image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-general-ledger-api:latest
+    # platform: linux/amd64
+    networks:
+      - hmpps
+    container_name: hmpps-prisoner-finance-general-ledger-api
+    ports:
+      - "8082:8080"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+    environment:
+      - SERVER_PORT=8080
+      - SPRING_PROFILES_ACTIVE=dev
+      - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - DB_SERVER=hmpps-prisoner-finance-general-ledger-db
+      - DB_NAME=general_ledger
+      - DB_USER=postgres
+      - DB_PASS=postgres
+    depends_on:
+      hmpps-auth:
+        condition: service_started
+      hmpps-prisoner-finance-general-ledger-db:
+        condition: service_healthy
+        restart: true
+
+  hmpps-prisoner-finance-general-ledger-db:
+    container_name: hmpps-prisoner-finance-general-ledger-db
+    image: postgres:16.15
+    restart: always
+    networks:
+      - hmpps
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=general_ledger
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# ADVANCES
+  hmpps-prisoner-finance-advances-api:
+    image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-advances-api:latest
+    networks:
+      - hmpps
+    container_name: hmpps-prisoner-finance-advances-api
+    ports:
+      - "8083:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
+    environment:
+      - SERVER_PORT=8080
+      - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_SERVER=hmpps-prisoner-finance-advances-db:5434
+    depends_on:
+      hmpps-auth:
+        condition: service_started
+      hmpps-prisoner-finance-advances-db:
+        condition: service_healthy
+        restart: true
+      hmpps-prisoner-finance-general-ledger-api:
+        condition: service_healthy
+
+  hmpps-prisoner-finance-advances-db:
+    container_name: hmpps-prisoner-finance-advances-db
+    image: postgres:16.15
+    restart: always
+    networks:
+      - hmpps
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=advances
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# SUBSCRIPTIONS
+  hmpps-prisoner-finance-subscriptions-api:
+    image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-subscriptions-api:latest
+    networks:
+      - hmpps
+    container_name: hmpps-prisoner-finance-subscriptions-api
+    ports:
+      - "8084:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
+    environment:
+      - SERVER_PORT=8080
+      - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_SERVER=hmpps-prisoner-finance-subscriptions-db:5435
+    depends_on:
+      hmpps-auth:
+        condition: service_started
+      hmpps-prisoner-finance-subscriptions-db:
+        condition: service_healthy
+        restart: true
+
+  hmpps-prisoner-finance-subscriptions-db:
+    container_name: hmpps-prisoner-finance-subscriptions-db
+    image: postgres:16.15
+    restart: always
+    networks:
+      - hmpps
+    ports:
+      - "5435:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=subscriptions
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# HOLDS
+
+  hmpps-prisoner-finance-holds-api:
+    image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-holds-api:latest
+    networks:
+      - hmpps
+    container_name: hmpps-prisoner-finance-holds-api
+    ports:
+      - "8085:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
+    environment:
+      - SERVER_PORT=8080
+      - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_SERVER=hmpps-prisoner-finance-holds-db:5436
+    depends_on:
+      hmpps-auth:
+        condition: service_started
+      hmpps-prisoner-finance-general-ledger-api:
+        condition: service_started
+      hmpps-prisoner-finance-holds-db:
+        condition: service_healthy
+        restart: true
+
+  hmpps-prisoner-finance-holds-db:
+    container_name: hmpps-prisoner-finance-holds-db
+    image: postgres:16.15
+    restart: always
+    networks:
+      - hmpps
+    ports:
+      - "5436:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=holds
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# DEPS
+  hmpps-auth:
+    image: ghcr.io/ministryofjustice/hmpps-auth:latest
+    platform: linux/amd64
+    networks:
+      - hmpps
+    container_name: hmpps-auth
+    ports:
+      - "8090:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/auth/health"]
+    environment:
+      - SERVER_PORT=8080
+      - SPRING_PROFILES_ACTIVE=dev
+      - APPLICATION_AUTHENTICATION_UI_ALLOWLIST=0.0.0.0/0
+
+  localstack:
+    image: localstack/localstack:4
+    networks:
+      - hmpps
+    container_name: localstack
+    ports:
+      - "4566:4566"
+      - 8999:8080
+    environment:
+      - SERVICES=sns,sqs
+      - DEFAULT_REGION=eu-west-2
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+
+networks:
+  hmpps:
+
+volumes:
+  postgres-data:
