@@ -8,16 +8,25 @@ services:
     ports:
       - "8081:8080"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ping"]
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
     environment:
       - SERVER_PORT=8080
       - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
       - SPRING_PROFILES_ACTIVE=dev
-      - DB_SERVER=hmpps-prisoner-finance-api-db:5433
+      - DB_SERVER=hmpps-prisoner-finance-api-db
       - DB_NAME=prisoner-finance-api
       - DB_USER=postgres
       - DB_PASS=postgres
-
+      - HMPPS_SQS_PROVIDER=localstack
+      - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
+    depends_on:
+      hmpps-auth:
+        condition: service_started
+      hmpps-prisoner-finance-api-db:
+        condition: service_healthy
+        restart: true
+      hmpps-prisoner-finance-general-ledger-api:
+        condition: service_started
 
   hmpps-prisoner-finance-api-db:
     container_name: hmpps-prisoner-finance-api-db
@@ -47,17 +56,27 @@ services:
     ports:
       - "8082:8080"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
     environment:
       - SERVER_PORT=8080
       - SPRING_PROFILES_ACTIVE=dev
       - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
+      - HMPPS_SQS_PROVIDER=localstack
+      - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
+      - CALC_BALANCE_QUEUE_NAME=calculated_balance_queue.fifo
+      - CALC_BALANCE_DLQ_NAME=calculated_balance_queue_dlq.fifo
       - DB_SERVER=hmpps-prisoner-finance-general-ledger-db
       - DB_NAME=general_ledger
       - DB_USER=postgres
       - DB_PASS=postgres
     depends_on:
       hmpps-auth:
+        condition: service_healthy
+      localstack:
         condition: service_started
       hmpps-prisoner-finance-general-ledger-db:
         condition: service_healthy
@@ -95,7 +114,12 @@ services:
       - SERVER_PORT=8080
       - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
       - SPRING_PROFILES_ACTIVE=dev
-      - DB_SERVER=hmpps-prisoner-finance-advances-db:5434
+      - DB_SERVER=hmpps-prisoner-finance-advances-db
+      - DB_NAME=advances
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - HMPPS_SQS_PROVIDER=localstack
+      - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
     depends_on:
       hmpps-auth:
         condition: service_started
@@ -103,7 +127,7 @@ services:
         condition: service_healthy
         restart: true
       hmpps-prisoner-finance-general-ledger-api:
-        condition: service_healthy
+        condition: service_started
 
   hmpps-prisoner-finance-advances-db:
     container_name: hmpps-prisoner-finance-advances-db
@@ -137,7 +161,12 @@ services:
       - SERVER_PORT=8080
       - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
       - SPRING_PROFILES_ACTIVE=dev
-      - DB_SERVER=hmpps-prisoner-finance-subscriptions-db:5435
+      - DB_SERVER=hmpps-prisoner-finance-subscriptions-db
+      - DB_NAME=subscriptions
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - HMPPS_SQS_PROVIDER=localstack
+      - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
     depends_on:
       hmpps-auth:
         condition: service_started
@@ -178,7 +207,12 @@ services:
       - SERVER_PORT=8080
       - HMPPS_AUTH_URL=http://hmpps-auth:8080/auth
       - SPRING_PROFILES_ACTIVE=dev
-      - DB_SERVER=hmpps-prisoner-finance-holds-db:5436
+      - DB_SERVER=hmpps-prisoner-finance-holds-db
+      - DB_NAME=holds
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - HMPPS_SQS_PROVIDER=localstack
+      - HMPPS_SQS_LOCALSTACK_URL=http://localstack:4566
     depends_on:
       hmpps-auth:
         condition: service_started
@@ -216,7 +250,7 @@ services:
     ports:
       - "8090:8080"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/auth/health"]
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8080"]
     environment:
       - SERVER_PORT=8080
       - SPRING_PROFILES_ACTIVE=dev
@@ -231,13 +265,14 @@ services:
       - "4566:4566"
       - 8999:8080
     environment:
-      - SERVICES=sns,sqs
+      - SERVICES=sqs,sns
       - DEFAULT_REGION=eu-west-2
     volumes:
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+
 
 networks:
   hmpps:
 
 volumes:
-  postgres-data:
+  postgres_data:

@@ -126,3 +126,5 @@ integration_tests/screenshots/
 **/Chart.lock
 **/.DS_Store
 output.*
+
+*volume*
