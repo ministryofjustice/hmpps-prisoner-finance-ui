@@ -1,6 +1,5 @@
 import express, { Express } from 'express'
 import { NotFound } from 'http-errors'
-
 import { randomUUID } from 'crypto'
 import { Session } from 'express-session'
 import routes from '../index'

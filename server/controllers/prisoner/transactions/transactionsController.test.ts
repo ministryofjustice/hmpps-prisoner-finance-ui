@@ -112,8 +112,8 @@ describe('TransactionsController', () => {
         user: { username: 'test-user' },
         subAccount: testValues.subAccount,
         auditPage: AuditPage.PRISONER_HOLDS,
-        showHolds: true,
         headerTitle: testValues.headerTitle,
+        featureFlags: { HOLDS_ENABLED: true },
       },
       render: jest.fn(),
       redirect: jest.fn(),
@@ -195,14 +195,15 @@ describe('TransactionsController', () => {
     })
 
     it(`Should call render  - ${testValues.headerTitle}`, () => {
+      const subAccountHoldBalance = testValues.subAccount === 'SAVINGS' ? 0 : holdBalance
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerTransactions', {
         prisonNumber: mockReq.params.prisonNumber,
         headerTitle: testValues.headerTitle,
         applicationName: 'Transactions',
         transactions: mockTransactions,
         currentBalance: mockBalance.amount,
-        holdBalance,
-        totalBalance: mockBalance.amount + holdBalance,
+        holdBalance: subAccountHoldBalance,
+        totalBalance: mockBalance.amount + subAccountHoldBalance,
         paginationItems: expect.anything(),
         hasValidationErrors: false,
         filters: {
@@ -213,7 +214,6 @@ describe('TransactionsController', () => {
           selectedFilters: expect.anything(),
         },
         displayTotalBalance: false,
-        holdsEnabled: true,
         printTransactionQueryString: expect.anything(),
       })
     })
@@ -225,7 +225,7 @@ describe('TransactionsController', () => {
           user: { username: 'test-user' },
           subAccount: testValues.page,
           auditPage: AuditPage.PRISONER_HOLDS,
-          showHolds: true,
+
           headerTitle: testValues.headerTitle,
         },
         render: jest.fn(),
@@ -324,7 +324,7 @@ describe('TransactionsController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.PRISONER_HOLDS,
-        showHolds: true,
+        featureFlags: { HOLDS_ENABLED: true },
       },
       render: jest.fn(),
       redirect: jest.fn(),
@@ -424,7 +424,6 @@ describe('TransactionsController', () => {
           selectedFilters: expect.anything(),
         },
         displayTotalBalance: true,
-        holdsEnabled: true,
         printTransactionQueryString: expect.anything(),
       })
     })
@@ -435,7 +434,7 @@ describe('TransactionsController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.PRISONER_HOLDS,
-        showHolds: true,
+        featureFlags: { HOLDS_ENABLED: true },
       },
       render: jest.fn(),
       redirect: jest.fn(),

@@ -40,7 +40,6 @@ export default function routes(services: Services): Router {
     res.locals.subAccount = 'SAVINGS'
     res.locals.headerTitle = 'Savings transactions'
     res.locals.auditPage = AuditPage.PRISONER_SAVINGS_TRANSACTIONS
-    res.locals.showHolds = false
     return transactionController.getTransactions(req, res, next)
   })
 

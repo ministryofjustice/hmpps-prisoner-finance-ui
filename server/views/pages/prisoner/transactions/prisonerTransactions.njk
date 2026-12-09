@@ -25,7 +25,7 @@
           amount: currentBalance
         }) }}
       </li>
-     {% if featureFlags.HOLDS_ENABLED %}
+     {% if featureFlags.HOLDS_ENABLED and subAccount != "SAVINGS" %}
       <li class="govuk-grid-column-one-quarter card-group__item">
         {{ balanceCard({
           heading: "Hold balance",
