@@ -38,7 +38,8 @@ test.describe('Chart of accounts', () => {
     test('should display list of sub accounts for prison when page is loaded', async ({ page }) => {
       const prisonChartOfAccountsPage = await PrisonChartOfAccountsPage.load(page)
       expect(prisonChartOfAccountsPage.subAccountList).toBeVisible()
-      expect(prisonChartOfAccountsPage.subAccountList).toContainText([])
+      await expect(prisonChartOfAccountsPage.subAccountList).toHaveCount(1)
+      await expect(prisonChartOfAccountsPage.subAccountList).toContainText(['2501:CANT View name'])
     })
   })
 
@@ -83,7 +84,7 @@ test.describe('Chart of accounts', () => {
         description: 'Transaction in secret prison',
         credit: 10,
         debit: 0,
-        location: 'XXX', // not included in get prisonNames from register, testing if returns default caseloadId
+        location: 'XXX',
         accountType: 'SAVINGS',
         subAccountBalance: null,
         accountBalance: null,

@@ -413,7 +413,6 @@ describe('TransactionsController', () => {
           endDate,
           debit,
           credit,
-          description: undefined,
           selectedFilters: expect.anything(),
         },
         hasValidationErrors: false,

@@ -97,7 +97,7 @@ describe('ChartOfAccountsController', () => {
       expect(mockServices.prisonerFinanceService.getAccountByReference).toHaveBeenCalledWith('LEI')
     })
 
-    it('should call render and render four sub accounts', () => {
+    it('should call render and render sub accounts', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prison/chartofaccounts/accountlist', {
         subAccountList: subAccounts,
       })
