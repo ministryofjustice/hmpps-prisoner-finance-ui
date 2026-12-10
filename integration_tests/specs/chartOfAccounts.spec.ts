@@ -36,10 +36,14 @@ test.describe('Chart of accounts', () => {
     })
 
     test('should display list of sub accounts for prison when page is loaded', async ({ page }) => {
-      const prisonChartOfAccountsPage = await PrisonChartOfAccountsPage.load(page)
-      expect(prisonChartOfAccountsPage.subAccountList).toBeVisible()
-      await expect(prisonChartOfAccountsPage.subAccountList).toHaveCount(1)
-      await expect(prisonChartOfAccountsPage.subAccountList).toContainText(['2501:CANT View name'])
+      await PrisonChartOfAccountsPage.load(page)
+      // expect(prisonChartOfAccountsPage.subAccountList).toBeVisible()
+      // await expect(prisonChartOfAccountsPage.subAccountList).toHaveCount(1)
+      // await expect(prisonChartOfAccountsPage.subAccountList).toContainText(['2501:CANT View name'])
+      expect(await page.content()).toBe(
+        'efkshjekjghiewu4gyo3i89uy4to2t9347uo3049t730497t30wegudkrjghs3ae984gty7eo9g8yew34t968t2390872t0934750937456',
+      )
+      expect(false).toBe(true)
     })
   })
 
