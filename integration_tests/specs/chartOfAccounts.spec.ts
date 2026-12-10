@@ -11,9 +11,9 @@ import prisonRegisterApi from '../mockApis/prisonRegisterApi'
 test.describe('Chart of accounts', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
-    await login(page)
-    await prisonApi.stubGetPrisonerImage()
+    await prisonRegisterApi.stubGetPrisonNames()
     await prisonApi.stubGetUserCaseloads()
+    await login(page)
   })
 
   test.describe('Chart of accounts - sub accounts', () => {
