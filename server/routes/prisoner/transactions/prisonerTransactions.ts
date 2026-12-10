@@ -12,16 +12,6 @@ export default function routes(services: Services): Router {
     return transactionController.getTransactions(req, res, next)
   })
 
-  prisonerTransactionsRouter.get('/print-preview', (req: Request, res: Response, next: NextFunction) => {
-    res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_PRINT_PREVIEW
-    return transactionController.printTransactions(req, res, next)
-  })
-
-  prisonerTransactionsRouter.get('/transactions-csv', (req: Request, res: Response, next: NextFunction) => {
-    res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_CSV_DOWNLOAD
-    return transactionController.downloadTransactionsCSV(req, res, next)
-  })
-
   prisonerTransactionsRouter.get('/private-cash', (req: Request, res: Response, next: NextFunction) => {
     res.locals.subAccount = 'CASH'
     res.locals.headerTitle = 'Private cash transactions'

@@ -197,7 +197,6 @@ describe('TransactionsController', () => {
     it(`Should call render - ${testValues.headerTitle}`, () => {
       const subAccountHoldBalance = testValues.subAccount === 'SAVINGS' ? 0 : holdBalance
       expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
-        prisonNumber: mockReq.params.prisonNumber,
         headerTitle: testValues.headerTitle,
         applicationName: 'Transactions',
         transactions: mockTransactions,
@@ -214,7 +213,7 @@ describe('TransactionsController', () => {
           selectedFilters: expect.anything(),
         },
         displayTotalBalance: false,
-        printTransactionQueryString: expect.anything(),
+        printUrl: expect.anything(),
         isPrisonSubAccount: false,
       })
     })
@@ -308,7 +307,6 @@ describe('TransactionsController', () => {
 
     it('Should call render', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
-        prisonNumber: mockReq.params.prisonNumber,
         headerTitle: 'Transactions for all sub accounts',
         applicationName: 'Transactions',
         transactions: mockTransactions,
@@ -325,7 +323,7 @@ describe('TransactionsController', () => {
           selectedFilters: expect.anything(),
         },
         displayTotalBalance: true,
-        printTransactionQueryString: expect.anything(),
+        printUrl: expect.anything(),
         isPrisonSubAccount: false,
       })
     })
@@ -403,24 +401,25 @@ describe('TransactionsController', () => {
 
     it('Should call render', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
-        prisonNumber: mockReq.params.prisonNumber,
         headerTitle: '',
         applicationName: 'Transactions',
         transactions: mockTransactions,
+        paginationItems: expect.anything(),
         currentBalance: mockBalance.amount,
         holdBalance: 0,
         totalBalance: 10,
-        paginationItems: expect.anything(),
-        hasValidationErrors: false,
         filters: {
           startDate,
           endDate,
           debit,
           credit,
+          description: undefined,
           selectedFilters: expect.anything(),
         },
+        hasValidationErrors: false,
         displayTotalBalance: false,
-        printTransactionQueryString: expect.anything(),
+        printUrl:
+          '/print/LEI/account/print-preview?startDate=10%2F10%2F2010&endDate=10%2F10%2F2020&debit=false&credit=true&subAccount=2501%3ACANT',
         isPrisonSubAccount: true,
       })
     })
@@ -536,7 +535,7 @@ describe('TransactionsController', () => {
       const mockReq: Request = {
         id: 'req-id-123',
         query: { backLink },
-        params: { prisonNumber },
+        params: { accountReference: prisonNumber },
         protocol: 'http',
         get: jest.fn().mockReturnValue('localhost:3000'),
         originalUrl: `/account/${prisonNumber}/print-preview`,
@@ -547,12 +546,12 @@ describe('TransactionsController', () => {
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
       expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
-        accountReference: prisonNumber,
+        accountReference: mockReq.params.accountReference,
         page: '1',
         pageSize: '999999',
       })
 
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerPrintTransactions', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/print/printTransactions', {
         downloadCsvParams: expect.anything(),
         displayTotalBalance: true,
         endDate: '10 March 2026',
@@ -560,7 +559,7 @@ describe('TransactionsController', () => {
         headerTitle: 'Prisoner Transaction history',
         hideHeader: true,
         lastName: 'Smith',
-        prisonNumber: 'ABC123XX',
+        accountReference: mockReq.params.accountReference,
         startDate: '10 March 2026',
         transactions: mockTransactionsPage.content,
         statementDate: expect.anything(),
@@ -595,7 +594,7 @@ describe('TransactionsController', () => {
       const mockReq: Request = {
         id: 'req-id-123',
         query: { backLink },
-        params: { prisonNumber },
+        params: { accountReference: prisonNumber },
         protocol: 'http',
         get: jest.fn().mockReturnValue('localhost:3000'),
         originalUrl: `/account/${prisonNumber}/print-preview`,
@@ -614,7 +613,7 @@ describe('TransactionsController', () => {
       expect(prisonerFinanceService.getSubAccountBalance).toHaveBeenCalledTimes(0)
 
       expect(mockRes.render).toHaveBeenCalledWith(
-        'pages/prisoner/transactions/prisonerPrintTransactions',
+        'pages/print/printTransactions',
         expect.objectContaining({
           statementBalance: mockedBalanceResponse.amount,
           statementDate: mockedBalanceResponseDateFormatted,
@@ -649,7 +648,7 @@ describe('TransactionsController', () => {
       const mockReq: Request = {
         id: 'req-id-123',
         query: { backLink, subAccount: 'CASH' },
-        params: { prisonNumber },
+        params: { accountReference: prisonNumber },
         protocol: 'http',
         get: jest.fn().mockReturnValue('localhost:3000'),
         originalUrl: `/account/${prisonNumber}/print-preview`,
@@ -674,7 +673,7 @@ describe('TransactionsController', () => {
       expect(prisonerFinanceService.getAccountBalance).toHaveBeenCalledTimes(0)
 
       expect(mockRes.render).toHaveBeenCalledWith(
-        'pages/prisoner/transactions/prisonerPrintTransactions',
+        'pages/print/printTransactions',
         expect.objectContaining({
           statementBalance: mockedSubAccountBalance.amount,
           statementDate: mockedSubAccountBalanceDateFormatted,
@@ -720,7 +719,7 @@ describe('TransactionsController', () => {
       const mockReq: Request = {
         id: 'req-id-123',
         query: { backLink },
-        params: { prisonNumber },
+        params: { accountReference: prisonNumber },
         protocol: 'http',
         get: jest.fn().mockReturnValue('localhost:3000'),
         originalUrl: `/account/${prisonNumber}/print-preview`,
@@ -731,12 +730,12 @@ describe('TransactionsController', () => {
       await transactionsController.printTransactions(mockReq, mockRes, mockNext)
 
       expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
-        accountReference: prisonNumber,
+        accountReference: mockReq.params.accountReference,
         page: '1',
         pageSize: '999999',
       })
 
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerPrintTransactions', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/print/printTransactions', {
         downloadCsvParams: expect.anything(),
         displayTotalBalance: true,
         endDate: '10 March 2026',
@@ -744,7 +743,7 @@ describe('TransactionsController', () => {
         headerTitle: 'Prisoner Transaction history',
         hideHeader: true,
         lastName: 'Smith',
-        prisonNumber: 'ABC123XX',
+        accountReference: mockReq.params.accountReference,
         startDate: '10 February 2026',
         transactions: mockTransactionsPage.content,
         statementDate: expect.anything(),
@@ -790,7 +789,7 @@ describe('TransactionsController', () => {
       const mockReq: Request = {
         id: 'req-id-123',
         query: { backLink, startDate: '26/10/2023', endDate: '26/12/2026' },
-        params: { prisonNumber },
+        params: { accountReference: prisonNumber },
         protocol: 'http',
         get: jest.fn().mockReturnValue('localhost:3000'),
         originalUrl: `/account/${prisonNumber}/print-preview`,
@@ -804,18 +803,18 @@ describe('TransactionsController', () => {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: mockReq.params.accountReference,
       })
 
       expect(prisonerFinanceService.getAccountTransactionsByReference).toHaveBeenCalledWith({
-        accountReference: prisonNumber,
+        accountReference: mockReq.params.accountReference,
         page: '1',
         pageSize: '999999',
         startDate: mockReq.query.startDate,
         endDate: mockReq.query.endDate,
       })
 
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/transactions/prisonerPrintTransactions', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/print/printTransactions', {
         downloadCsvParams: expect.anything(),
         displayTotalBalance: true,
         endDate: '26 December 2026',
@@ -823,7 +822,7 @@ describe('TransactionsController', () => {
         headerTitle: 'Prisoner Transaction history',
         hideHeader: true,
         lastName: 'Smith',
-        prisonNumber: 'ABC123XX',
+        accountReference: mockReq.params.accountReference,
         startDate: '26 October 2023',
         transactions: mockTransactionsPage.content,
         statementDate: expect.anything(),
@@ -879,7 +878,7 @@ describe('TransactionsController', () => {
     const mockReq: Request = {
       id: 'req-id-123',
       query: {},
-      params: { prisonNumber },
+      params: { accountReference: prisonNumber },
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: `/account/${prisonNumber}/print-preview`,

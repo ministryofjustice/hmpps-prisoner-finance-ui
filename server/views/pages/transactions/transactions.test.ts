@@ -99,9 +99,7 @@ describe('prisoner transactions page', () => {
   ]
 
   let $: cheerio.CheerioAPI
-  const prisonNumber = 'A12345'
   const params = {
-    prisonNumber,
     applicationName: 'Hmpps Prisoner Finance Ui',
     headerTitle: 'Finance',
     transactions,
@@ -110,7 +108,7 @@ describe('prisoner transactions page', () => {
     totalBalance: 1000,
     holdBalance: 0,
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
-    printTransactionQueryString: '?description=test',
+    printUrl: '/print/A12345/account/print-preview?description=test',
     isPrisonSubAccount: false,
   }
 
@@ -177,7 +175,7 @@ describe('prisoner transactions page', () => {
 
     const printButton = $('a.govuk-button:contains("Download or print transactions")')
     expect(printButton.length).toBe(1)
-    expect(printButton.attr('href')).toBe('/prisoner/A12345/account/print-preview?description=test')
+    expect(printButton.attr('href')).toBe('/print/A12345/account/print-preview?description=test')
   })
 
   it('Should render no transactions', () => {
