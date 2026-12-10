@@ -12,7 +12,7 @@ test.describe('Chart of accounts', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
     await login(page)
-
+    await prisonApi.stubGetPrisonerImage()
     await prisonApi.stubGetUserCaseloads()
   })
 
