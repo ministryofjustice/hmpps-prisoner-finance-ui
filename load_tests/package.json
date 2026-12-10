@@ -4,16 +4,18 @@
   "description": "A suite of gatling tests for performance testing",
   "type": "module",
   "repository": "git@github.com:ministryofjustice/hmpps-prisoner-finance-ui.git",
-  "main": "index.js",
+  "main": "app.ts",
   "scripts": {
+    "start": "dotenv -e .env.local -- tsx src/app.ts"
   },
   "devDependencies": {
     "@gatling.io/cli": "3.16.1",
     "@gatling.io/core": "3.16.1",
     "@gatling.io/http": "3.16.1",
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.11",
     "dotenv-cli": "^10.0.0",
-    "typescript": "^6.0.3"
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   },
   "license": "MIT"
 }
