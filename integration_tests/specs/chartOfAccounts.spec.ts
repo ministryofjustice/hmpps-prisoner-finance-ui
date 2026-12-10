@@ -104,11 +104,11 @@ test.describe('Chart of accounts', () => {
       await expect(prisonChartOfAccountsTransactionsPage.transactionList).toBeVisible()
       await expect(prisonChartOfAccountsTransactionsPage.transactionList).toContainText(
         [
-          'Date Transaction ID Description Amount Balance Account Location',
-          '10/03/202610:48 1 CANT transaction 1 -0.10 0.10 Leeds (HMP)',
-          '10/03/202610:47 2 CANT transaction 2 0.20 0.20 Leeds (HMP)',
-          '10/03/202610:46 3 CANT transaction 3 -0.10 0.30 Leeds (HMP)',
-          '10/03/202610:45 4 Transaction in secret prison 0.10 - Savings XXX',
+          'Date Transaction ID Description Amount Balance Account',
+          '10/03/202610:48 1 CANT transaction 1 -0.10 0.10',
+          '10/03/202610:47 2 CANT transaction 2 0.20 0.20',
+          '10/03/202610:46 3 CANT transaction 3 -0.10 0.30',
+          '10/03/202610:45 4 Transaction in secret prison 0.10',
         ].join(' '),
       )
     })

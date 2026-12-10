@@ -114,6 +114,19 @@ describe('prisoner transactions page', () => {
     isPrisonSubAccount: false,
   }
 
+  const paramsForPrisonSubAccount = {
+    applicationName: 'Hmpps Prisoner Finance Ui',
+    headerTitle: 'Finance',
+    transactions,
+    prisonerDetails: { firstName: 'BOB', lastName: 'Taylor' },
+    currentBalance: 1000,
+    totalBalance: 1000,
+    holdBalance: 0,
+    prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
+    printTransactionQueryString: '?description=test',
+    isPrisonSubAccount: true,
+  }
+
   const template = 'pages/transactions/transactions.njk'
 
   beforeEach(() => {
@@ -339,5 +352,52 @@ describe('prisoner transactions page', () => {
 
     const firstFilterTagContent = $('.moj-filter__tag').first().text()
     expect(firstFilterTagContent).toContain('Description')
+  })
+
+  it('should not render balance cards if page is for prison sub account', () => {
+    $ = renderView({
+      template,
+      params: paramsForPrisonSubAccount,
+      flagOverrides: { HOLDS_ENABLED: true },
+    })
+    const header = $('.mini-profile, .hmpps-profile-banner')
+
+    expect(header.length > 0).toBe(true)
+
+    const title = $('title')
+
+    expect(title.text()).toContain('Finance - Hmpps Prisoner Finance Ui')
+
+    const transactionsList = $('.transactions-list')
+
+    expect(transactionsList.find('thead tr th').length).toBe(6)
+    expect(transactionsList.find('tbody tr').length).toBe(transactions.length)
+
+    const balanceCards = $('.hmpps-balance-card')
+
+    expect(balanceCards.length).toBe(0)
+
+    const filterComponent = $('[data-module="moj-filter"]')
+    const filterSelected = $('[class="moj-filter__selected"]')
+    const filterOptions = $('[class="moj-filter__options"]')
+
+    expect(filterSelected.length).toBe(1)
+    expect(filterComponent.length).toBe(1)
+    expect(filterOptions.length).toBe(1)
+
+    const endDateFilterComponent = $('[id="endDate"]')
+    const startDateFilterComponent = $('[id="startDate"]')
+
+    expect(endDateFilterComponent.length).toBe(1)
+    expect(startDateFilterComponent.length).toBe(1)
+
+    const creditFilterComponent = $('[id="creditFilter"]')
+    const debitFilterComponent = $('[id="debitFilter"]')
+
+    expect(creditFilterComponent.length).toBe(1)
+    expect(debitFilterComponent.length).toBe(1)
+
+    const descriptionFilterComponent = $('[id="descriptionFilter"]')
+    expect(descriptionFilterComponent.length).toBe(1)
   })
 })

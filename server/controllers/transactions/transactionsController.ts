@@ -28,12 +28,13 @@ class TransactionsController {
   public getTransactions = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { subAccount = null, headerTitle = null } = res.locals
-      const prisonNumber = req.params.prisonNumber.toString()
+      const prisonNumber = (req.params.prisonNumber ?? req.params.accountReference).toString()
+      const { isPrisonSubAccount } = res.locals
 
       await this.services.auditService.logPageView(res.locals.auditPage, {
         who: res.locals.user.username,
         correlationId: req.id,
-        subjectType: SubjectType.PRISONER,
+        subjectType: isPrisonSubAccount ? SubjectType.PRISON : SubjectType.PRISONER,
         subjectId: prisonNumber,
       })
 
@@ -60,7 +61,7 @@ class TransactionsController {
       })
 
       let holdBalance: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
-      if (!res.locals.isPrisonSubAccount && res.locals.featureFlags.HOLDS_ENABLED && subAccount !== 'SAVINGS') {
+      if (!isPrisonSubAccount && res.locals.featureFlags.HOLDS_ENABLED && subAccount !== 'SAVINGS') {
         if (subAccount != null) {
           holdBalance = await this.services.prisonerFinanceHoldsService.getHoldsBalanceForSubAccount(
             prisonNumber,
@@ -113,7 +114,7 @@ class TransactionsController {
         ...zodErrors,
         displayTotalBalance: !subAccount,
         printTransactionQueryString,
-        isPrisonSubAccount: res.locals.isPrisonSubAccount ?? false,
+        isPrisonSubAccount: isPrisonSubAccount ?? false,
       })
     } catch (error) {
       if (error.responseStatus === 400 && error.data?.userMessage?.includes('Page requested is out of range')) {

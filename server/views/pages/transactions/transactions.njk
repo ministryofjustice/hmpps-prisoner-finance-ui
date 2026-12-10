@@ -150,6 +150,8 @@
       <div class="moj-filter-layout__content">
         <div class="moj-action-bar">
           <div class="moj-action-bar__filter moj-action-bar__filter--no-actions"></div>
+  {% if isPrisonSubAccount == false %}
+
           {{ govukButton({
             text: "Download or print transactions",
             href:  "/prisoner/" + prisonNumber + '/account/print-preview' + printTransactionQueryString,
@@ -159,7 +161,9 @@
               "rel": "noreferrer noopener"
             }
           }) }}
+           {% endif %}
         </div>
+
 
       {% if hasValidationErrors %}
         <p class="transactions-list__filter-error" data-testid="no-transactions-message">
@@ -171,7 +175,7 @@
             paginationItems: paginationItems,
             prisonNames: prisonNames,
             displayTotalBalance: displayTotalBalance,
-            showLocation: true
+            showLocation: false if isPrisonSubAccount == true else true
         }) }}
       {% endif %}
       </div>

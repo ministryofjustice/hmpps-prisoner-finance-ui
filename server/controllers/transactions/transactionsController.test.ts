@@ -106,7 +106,7 @@ describe('TransactionsController', () => {
     { subAccount: 'CASH', headerTitle: 'Private cash transactions' },
     { subAccount: 'SPENDS', headerTitle: 'Spends transactions' },
     { subAccount: 'SAVINGS', headerTitle: 'Savings transactions' },
-  ])('getTransactions for sub account', testValues => {
+  ])('getTransactions for prisoner sub accounts', testValues => {
     const mockRes: Response = {
       locals: {
         user: { username: 'test-user' },
@@ -194,7 +194,7 @@ describe('TransactionsController', () => {
       })
     })
 
-    it(`Should call render  - ${testValues.headerTitle}`, () => {
+    it(`Should call render - ${testValues.headerTitle}`, () => {
       const subAccountHoldBalance = testValues.subAccount === 'SAVINGS' ? 0 : holdBalance
       expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
         prisonNumber: mockReq.params.prisonNumber,
@@ -327,6 +327,124 @@ describe('TransactionsController', () => {
         displayTotalBalance: true,
         printTransactionQueryString: expect.anything(),
         isPrisonSubAccount: false,
+      })
+    })
+  })
+
+  describe('getTransactions for prison sub account', () => {
+    const startDate = '10/10/2010'
+    const endDate = '10/10/2020'
+    const debit = 'false'
+    const credit = 'true'
+
+    const mockRes: Response = {
+      locals: {
+        user: { username: 'test-user' },
+        subAccount: '2501:CANT',
+        auditPage: AuditPage.CHART_OF_ACCOUNTS_TRANSACTIONS,
+        headerTitle: '',
+        featureFlags: { HOLDS_ENABLED: false },
+        isPrisonSubAccount: true,
+      },
+      render: jest.fn(),
+      redirect: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+    } as unknown as Response
+
+    const mockReq = {
+      id: 'req-id-123',
+      query: { startDate, endDate, debit, credit, page: '1' },
+      params: { prisonNumber: 'LEI' },
+      protocol: 'http',
+      get: jest.fn().mockReturnValue('localhost:3000'),
+      originalUrl: '/audit',
+    } as unknown as Request
+
+    const mockTransactions: PrisonerTransactionResponse[] = [
+      {
+        date: '10-10-2010',
+        legacyTransactionId: 123,
+        description: 'Canteen transaction',
+        credit: 10,
+        debit: 10,
+        location: 'LEI',
+        accountType: '',
+        subAccountBalance: 100,
+        accountBalance: 20,
+      },
+    ]
+
+    const mockTransactionsPage: Page<PrisonerTransactionResponse> = {
+      content: mockTransactions,
+      totalElements: mockTransactions.length,
+      totalPages: 1,
+      pageNumber: 1,
+      pageSize: 99,
+      isLastPage: true,
+    }
+
+    beforeEach(async () => {
+      jest.resetAllMocks()
+
+      prisonApiService.getUserCaseloads.mockResolvedValue([
+        {
+          caseLoadId: 'LEI',
+          description: 'Leeds (HMP)',
+          type: 'INST',
+          caseloadFunction: 'GENERAL',
+          currentlyActive: true,
+        },
+      ])
+
+      prisonerFinanceService.getTransactionPage.mockResolvedValue([mockTransactionsPage, mockBalance])
+
+      await transactionsController.getTransactions(mockReq, mockRes, mockNext)
+    })
+
+    it('Should call render', () => {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/transactions/transactions', {
+        prisonNumber: mockReq.params.prisonNumber,
+        headerTitle: '',
+        applicationName: 'Transactions',
+        transactions: mockTransactions,
+        currentBalance: mockBalance.amount,
+        holdBalance: 0,
+        totalBalance: 10,
+        paginationItems: expect.anything(),
+        hasValidationErrors: false,
+        filters: {
+          startDate,
+          endDate,
+          debit,
+          credit,
+          selectedFilters: expect.anything(),
+        },
+        displayTotalBalance: false,
+        printTransactionQueryString: expect.anything(),
+        isPrisonSubAccount: true,
+      })
+    })
+
+    it(`Should get transaction page - prison sub account`, () => {
+      expect(prisonerFinanceService.getTransactionPage).toHaveBeenCalledWith({
+        accountReference: mockReq.params.prisonNumber,
+        startDate,
+        endDate,
+        page: '1',
+        pageSize: '25',
+        debit,
+        credit,
+        subAccountReference: mockRes.locals.subAccount,
+        hasValidationErrors: false,
+      })
+    })
+
+    it(`Should call audit for chart of accounts`, () => {
+      expect(auditService.logPageView).toHaveBeenCalledWith(mockRes.locals.auditPage, {
+        who: mockRes.locals.user.username,
+        correlationId: mockReq.id,
+        subjectType: SubjectType.PRISON,
+        subjectId: mockReq.params.prisonNumber,
       })
     })
   })
