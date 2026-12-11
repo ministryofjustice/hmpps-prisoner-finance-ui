@@ -11,7 +11,7 @@ class AdvancesController {
   constructor(private readonly services: Services) {}
 
   public getAdvanceDetail = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonNumber = req.params.prisonNumber.toString()
+    const accountReference = req.params.accountReference.toString()
     const advanceId = req.params.advanceId.toString()
 
     const parsedQueries = advancePaymentsFilterSchema.safeParse(req.query)
@@ -20,7 +20,7 @@ class AdvancesController {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const pageNumber = parsedQueries.data.page.toString()
@@ -38,7 +38,7 @@ class AdvancesController {
       : { content: [] as PrisonerAdvancePaymentsResponse[] }
 
     res.render('pages/prisoner/advances/advanceDetail', {
-      prisonNumber,
+      prisonNumber: accountReference,
       paginationItems,
       advancePayments: pagedAdvancePayments.content,
       advanceBalance,
@@ -46,7 +46,7 @@ class AdvancesController {
   }
 
   public getAdvances = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonNumber = req.params.prisonNumber.toString()
+    const accountReference = req.params.accountReference.toString()
 
     const parsedQueries = advancesFilterSchema.safeParse(req.query)
 
@@ -54,14 +54,14 @@ class AdvancesController {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const pageNumber = parsedQueries.data.page.toString()
 
     const [pagedAdvances, advanceBalances] = await Promise.all([
-      this.services.prisonerFinanceAdvancesService.getAdvances(prisonNumber, pageNumber, !parsedQueries.success),
-      this.services.prisonerFinanceAdvancesService.getAdvancesBalances(prisonNumber),
+      this.services.prisonerFinanceAdvancesService.getAdvances(accountReference, pageNumber, !parsedQueries.success),
+      this.services.prisonerFinanceAdvancesService.getAdvancesBalances(accountReference),
     ])
 
     const { content, ...paginationItems } = parsedQueries.success
@@ -72,7 +72,7 @@ class AdvancesController {
       : { content: [] as PrisonerAdvanceResponse[] }
 
     res.render('pages/prisoner/advances/advances', {
-      prisonNumber,
+      prisonNumber: accountReference,
       paginationItems,
       advances: pagedAdvances.content,
       advanceBalances,

@@ -7,7 +7,7 @@ import { Services } from '../services'
 export const populatePrisonerDetails = ({ prisonPermissionsService }: Services) =>
   prisonerPermissionsGuard(prisonPermissionsService, {
     requestDependentOn: [PrisonerMoneyPermission.read],
-    getPrisonerNumberFunction: req => (req.params.prisonNumber ?? req.params.accountReference) as string,
+    getPrisonerNumberFunction: req => req.params.accountReference as string,
   })
 
 export const toPrisonerDetails = (prisoner: Prisoner): PrisonerDetails => ({

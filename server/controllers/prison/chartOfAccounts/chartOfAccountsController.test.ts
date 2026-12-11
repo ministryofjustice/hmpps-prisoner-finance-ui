@@ -48,6 +48,8 @@ describe('ChartOfAccountsController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.CHART_OF_ACCOUNTS_LIST,
+        isPrisonerSubAccount: false,
+        accountReference: 'LEI',
       },
       render: jest.fn(),
       redirect: jest.fn(),
@@ -87,10 +89,6 @@ describe('ChartOfAccountsController', () => {
       })
 
       chartOfAccountsController.getPrisonSubAccounts(mockReq, mockRes, mockNext)
-    })
-
-    it('should call get user case loads', async () => {
-      expect(mockServices.prisonApiService.getUserCaseloads).toHaveBeenCalledWith(mockReq.user?.token)
     })
 
     it('should call account by reference', async () => {

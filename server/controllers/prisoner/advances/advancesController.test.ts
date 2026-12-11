@@ -62,7 +62,7 @@ describe('AdvancesController', () => {
   })
 
   const mockNext: e.NextFunction = jest.fn()
-  const prisonNumber = 'ABC123KK'
+  const accountReference = 'ABC123KK'
 
   beforeEach(() => {
     jest.resetAllMocks()
@@ -108,7 +108,7 @@ describe('AdvancesController', () => {
   describe('getAdvances', () => {
     const mockReq = {
       id: 'req-id-123',
-      params: { prisonNumber },
+      params: { accountReference },
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
@@ -121,6 +121,7 @@ describe('AdvancesController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.PRISONER_ADVANCES,
+        isPrisonerSubAccount: true,
       },
       render: jest.fn(),
       redirect: jest.fn(),
@@ -152,11 +153,15 @@ describe('AdvancesController', () => {
     })
 
     it('Should call get advances', async () => {
-      expect(prisonerFinanceAdvancesService.getAdvances).toHaveBeenCalledWith(mockReq.params.prisonNumber, '1', false)
+      expect(prisonerFinanceAdvancesService.getAdvances).toHaveBeenCalledWith(
+        mockReq.params.accountReference,
+        '1',
+        false,
+      )
     })
 
     it('Should get balances', async () => {
-      expect(prisonerFinanceAdvancesService.getAdvancesBalances).toHaveBeenCalledWith(prisonNumber)
+      expect(prisonerFinanceAdvancesService.getAdvancesBalances).toHaveBeenCalledWith(accountReference)
     })
 
     it('Should log audit', async () => {
@@ -164,13 +169,13 @@ describe('AdvancesController', () => {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       })
     })
 
     it('Should call render', async () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/advances/advances', {
-        prisonNumber: mockReq.params.prisonNumber,
+        prisonNumber: mockReq.params.accountReference,
         advances: prisonerAdvances,
         advanceBalances,
         paginationItems: {
@@ -204,6 +209,7 @@ describe('AdvancesController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.PRISONER_ADVANCE_DETAIL,
+        isPrisonerSubAccount: true,
       },
       render: jest.fn(),
       redirect: jest.fn(),
@@ -235,7 +241,7 @@ describe('AdvancesController', () => {
 
     const mockReq = {
       id: 'req-id-123',
-      params: { prisonNumber, advanceId },
+      params: { accountReference, advanceId },
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
@@ -256,7 +262,7 @@ describe('AdvancesController', () => {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       })
     })
 
@@ -270,7 +276,7 @@ describe('AdvancesController', () => {
 
     it('Should call render', async () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/advances/advanceDetail', {
-        prisonNumber: mockReq.params.prisonNumber,
+        prisonNumber: mockReq.params.accountReference,
         advancePayments: mockAdvancePaymentsPage.content,
         advanceBalance: mockAdvanceBalance,
         paginationItems: {

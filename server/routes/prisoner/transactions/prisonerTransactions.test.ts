@@ -40,7 +40,7 @@ describe('Prisoners', () => {
       firstName: 'BOB',
       lastName: 'TAYLOR',
       dateOfBirth: '1990-01-01',
-      prisonerNumber: prisonNumber,
+      prisonerNumber: accountReference,
       prisonId: 'MDI',
       prisonName: 'Moorland (HMP & YOI)',
       status: 'ACTIVE IN',
@@ -77,7 +77,7 @@ describe('Prisoners', () => {
     jest.resetAllMocks()
   })
 
-  const prisonNumber = 'A9971EC'
+  const accountReference = 'A9971EC'
   const emptyPageTransactionsResponse: Page<PrisonerTransactionResponse> = {
     content: [],
     totalElements: 0,
@@ -124,7 +124,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
     expect(response.text).toContain(headerTitle)
@@ -139,7 +139,9 @@ describe('Prisoners', () => {
 
   const verifyTransactionPageHandles500 = async (url: string, auditPage: AuditPage) => {
     const error = Object.assign(new Error('GL error'), { data: { status: 500, userMessage: 'GL Error' } })
+
     prisonerFinanceService.getTransactionPage.mockRejectedValue(error)
+
     const res = await request(app).get(url).expect(500)
     expect(res.text).toContain('Sorry, there is a problem with the service')
 
@@ -149,7 +151,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
   }
@@ -174,10 +176,10 @@ describe('Prisoners', () => {
     expect(response.status).toBe(404)
   }
 
-  describe('/prisoner/:prisonNumber/account', () => {
+  describe('/prisoner/:accountReference/account', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
       await verifyTransactionPageResponse(
-        `/prisoner/${prisonNumber}/account`,
+        `/prisoner/${accountReference}/account`,
         'Transactions for all sub accounts',
         AuditPage.PRISONER_TRANSACTIONS,
         false,
@@ -185,11 +187,11 @@ describe('Prisoners', () => {
     })
 
     it('should handle API errors (e.g. 404 Not Found)', async () => {
-      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${prisonNumber}/account`)
+      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${accountReference}/account`)
     })
 
     it('should handle API errors (e.g. 500)', async () => {
-      await verifyTransactionPageHandles500(`/prisoner/${prisonNumber}/account`, AuditPage.PRISONER_TRANSACTIONS)
+      await verifyTransactionPageHandles500(`/prisoner/${accountReference}/account`, AuditPage.PRISONER_TRANSACTIONS)
     })
 
     test('should return not found when user does not have permission', async () => {
@@ -197,10 +199,10 @@ describe('Prisoners', () => {
     })
   })
 
-  describe('/prisoner/:prisonNumber/account/private-cash', () => {
+  describe('/prisoner/:accountReference/account/private-cash', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
       await verifyTransactionPageResponse(
-        `/prisoner/${prisonNumber}/account/private-cash`,
+        `/prisoner/${accountReference}/account/private-cash`,
         'Private cash transactions',
         AuditPage.PRISONER_CASH_TRANSACTIONS,
         true,
@@ -208,12 +210,12 @@ describe('Prisoners', () => {
     })
 
     it('should handle API errors (e.g. 404 Not Found)', async () => {
-      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${prisonNumber}/account/private-cash`)
+      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${accountReference}/account/private-cash`)
     })
 
     it('should handle API errors (e.g. 500)', async () => {
       await verifyTransactionPageHandles500(
-        `/prisoner/${prisonNumber}/account/private-cash`,
+        `/prisoner/${accountReference}/account/private-cash`,
         AuditPage.PRISONER_CASH_TRANSACTIONS,
       )
     })
@@ -223,10 +225,10 @@ describe('Prisoners', () => {
     })
   })
 
-  describe('/prisoner/:prisonNumber/account/spends', () => {
+  describe('/prisoner/:accountReference/account/spends', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
       await verifyTransactionPageResponse(
-        `/prisoner/${prisonNumber}/account/spends`,
+        `/prisoner/${accountReference}/account/spends`,
         'Spends transactions',
         AuditPage.PRISONER_SPENDS_TRANSACTIONS,
         true,
@@ -234,12 +236,12 @@ describe('Prisoners', () => {
     })
 
     it('should handle API errors (e.g. 404 Not Found)', async () => {
-      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${prisonNumber}/account/spends`)
+      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${accountReference}/account/spends`)
     })
 
     it('should handle API errors (e.g. 500)', async () => {
       await verifyTransactionPageHandles500(
-        `/prisoner/${prisonNumber}/account/spends`,
+        `/prisoner/${accountReference}/account/spends`,
         AuditPage.PRISONER_SPENDS_TRANSACTIONS,
       )
     })
@@ -249,10 +251,10 @@ describe('Prisoners', () => {
     })
   })
 
-  describe('/prisoner/:prisonNumber/account/savings', () => {
+  describe('/prisoner/:accountReference/account/savings', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
       await verifyTransactionPageResponse(
-        `/prisoner/${prisonNumber}/account/savings`,
+        `/prisoner/${accountReference}/account/savings`,
         'Savings transactions',
         AuditPage.PRISONER_SAVINGS_TRANSACTIONS,
         true,
@@ -260,12 +262,12 @@ describe('Prisoners', () => {
     })
 
     it('should handle API errors (e.g. 404 Not Found)', async () => {
-      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${prisonNumber}/account/savings`)
+      await verifyTransactionPageHandlesAPIErrors(`/prisoner/${accountReference}/account/savings`)
     })
 
     it('should handle API errors (e.g. 500)', async () => {
       await verifyTransactionPageHandles500(
-        `/prisoner/${prisonNumber}/account/savings`,
+        `/prisoner/${accountReference}/account/savings`,
         AuditPage.PRISONER_SAVINGS_TRANSACTIONS,
       )
     })

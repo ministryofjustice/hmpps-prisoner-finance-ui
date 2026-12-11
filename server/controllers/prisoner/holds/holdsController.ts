@@ -10,7 +10,7 @@ class HoldsController {
   constructor(private readonly services: Services) {}
 
   public getHolds = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonNumber = req.params.prisonNumber.toString()
+    const accountReference = req.params.accountReference.toString()
 
     const parsedQueries = holdsPageQueryValidator.safeParse(req.query)
 
@@ -18,15 +18,20 @@ class HoldsController {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const pageNumber = parsedQueries.data.page.toString()
     const { holdType } = parsedQueries.data
 
     const [pagedHolds, holdsBalance] = await Promise.all([
-      this.services.prisonerFinanceHoldsService.getHolds(prisonNumber, pageNumber, !parsedQueries.success, holdType),
-      this.services.prisonerFinanceHoldsService.getHoldsBalance(prisonNumber),
+      this.services.prisonerFinanceHoldsService.getHolds(
+        accountReference,
+        pageNumber,
+        !parsedQueries.success,
+        holdType,
+      ),
+      this.services.prisonerFinanceHoldsService.getHoldsBalance(accountReference),
     ])
 
     const { content, ...paginationItems } = parsedQueries.success
@@ -37,7 +42,7 @@ class HoldsController {
       : { content: [] as PrisonerHoldResponse[] }
 
     res.render('pages/prisoner/holds/holds', {
-      prisonNumber,
+      prisonNumber: accountReference,
       paginationItems,
       holds: pagedHolds.content,
       holdsBalance,

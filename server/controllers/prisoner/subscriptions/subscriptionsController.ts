@@ -9,13 +9,13 @@ class SubscriptionController {
   constructor(private readonly services: Services) {}
 
   public getSubscriptions = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonNumber = req.params.prisonNumber.toString()
+    const accountReference = req.params.accountReference.toString()
 
     await this.services.auditService.logPageView(AuditPage.PRISONER_SUBSCRIPTIONS, {
       who: res.locals.user.username,
       correlationId: req.id,
       subjectType: SubjectType.PRISONER,
-      subjectId: prisonNumber,
+      subjectId: accountReference,
     })
 
     const parsedQueries = pageNumberQuerySchema.safeParse(req.query)
@@ -24,11 +24,11 @@ class SubscriptionController {
 
     const [pagedSubscriptions, subscriptionSummary] = await Promise.all([
       this.services.prisonerFinanceSubscriptionsService.getSubscriptions(
-        prisonNumber,
+        accountReference,
         pageNumber,
         !parsedQueries.success,
       ),
-      this.services.prisonerFinanceSubscriptionsService.getSubscriptionsSummary(prisonNumber),
+      this.services.prisonerFinanceSubscriptionsService.getSubscriptionsSummary(accountReference),
     ])
 
     const { content, ...paginationItems } = parsedQueries.success
@@ -40,7 +40,7 @@ class SubscriptionController {
 
     res.render('pages/prisoner/subscriptions/subscriptions', {
       subscriptions: content,
-      prisonNumber,
+      prisonNumber: accountReference,
       paginationItems,
       subscriptionTotal: subscriptionSummary.weeklyPaymentAmount,
     })

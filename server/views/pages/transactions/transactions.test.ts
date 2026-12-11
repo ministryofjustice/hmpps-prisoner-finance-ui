@@ -109,7 +109,7 @@ describe('prisoner transactions page', () => {
     holdBalance: 0,
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
     printUrl: '/print/A12345/account/print-preview?description=test',
-    isPrisonSubAccount: false,
+    isPrisonerSubAccount: true,
   }
 
   const paramsForPrisonSubAccount = {
@@ -122,7 +122,7 @@ describe('prisoner transactions page', () => {
     holdBalance: 0,
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
     printTransactionQueryString: '?description=test',
-    isPrisonSubAccount: true,
+    isPrisonerSubAccount: false,
   }
 
   const template = 'pages/transactions/transactions.njk'
