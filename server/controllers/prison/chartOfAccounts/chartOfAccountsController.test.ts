@@ -98,7 +98,7 @@ describe('ChartOfAccountsController', () => {
     })
 
     it('should call render and render sub accounts', () => {
-      expect(mockRes.render).toHaveBeenCalledWith('pages/prison/chartofaccounts/accountlist', {
+      expect(mockRes.render).toHaveBeenCalledWith('pages/prison/chartOfAccounts/accountlist', {
         subAccountList: subAccounts,
       })
     })
