@@ -1,18 +1,14 @@
 import getAuthToken from './scripts/auth.js'
-import {getOrCreatePrisonerAccounts} from './setup/account.js'
-// const prisonerReferenceList: string[] = await import( "./data/prisonerAccountReferences.json")
-// import * as refList from './data/prisonerAccountReferences.json'
-import refList from './data/prisonerAccountReferences.json' with { type: 'json'}
+import { getOrCreatePrisonAccounts, getOrCreatePrisonerAccounts } from './setup/account.js'
+import prisonerReferencesList from './data/prisonerAccountReferences.json' with { type: 'json' }
 
-const accessToken = await getAuthToken("API")
-const accountRef = 'A9971EC'
+const accessToken = await getAuthToken('API')
 
-console.log(refList);
-
-
-// const account = await getOrCreatePrisonerAccounts(accountRef, "PRISONER", accessToken)
-// console.log(account)
-
-// const foundAccount = await getAccount(account.id, accessToken)
-
-// console.log(foundAccount)
+console.log('Creating')
+const [prisonerAccounts, prisonAccounts] = await Promise.all([
+  getOrCreatePrisonerAccounts(prisonerReferencesList, accessToken),
+  getOrCreatePrisonAccounts(accessToken),
+])
+console.log('Created')
+console.log(`Prisoners: ${prisonerAccounts.length}`)
+console.log(`Prisons: ${prisonAccounts.length}`)
