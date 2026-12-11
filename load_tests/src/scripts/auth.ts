@@ -1,9 +1,9 @@
-async function authenticate(clientID: string, clientSecret: string): Promise<string> {
-  const authUrl = process.env.HMPPS_AUTH_URL || ''
+import { HMPPS_AUTH_URL } from '../constants.js'
 
+async function authenticate(clientID: string, clientSecret: string): Promise<string> {
   const basicToken = Buffer.from(`${clientID}:${clientSecret}`, 'utf-8').toString('base64')
 
-  const response = await fetch(`${authUrl}/auth/oauth/token?grant_type=client_credentials`, {
+  const response = await fetch(`${HMPPS_AUTH_URL}/auth/oauth/token?grant_type=client_credentials`, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${basicToken}`,

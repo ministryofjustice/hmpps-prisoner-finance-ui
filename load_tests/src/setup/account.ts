@@ -1,38 +1,6 @@
-type AccountType = 'PRISON' | 'PRISONER'
-
-interface Account {
-  id: string
-  type: AccountType
-  reference: string
-}
-
-const BATCH_SIZE = 100
-const GENERAL_LEDGER_URL = process.env.GENERAL_LEDGER_URL || ''
-
-function buildHeaders(bearerToken: string): Record<string, string> {
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${bearerToken}`,
-  }
-}
-
-async function runInBatches<T, R>(items: T[], label: string, handler: (batch: T[]) => Promise<R[]>): Promise<R[]> {
-  const results: R[] = []
-  const totalBatches = Math.ceil(items.length / BATCH_SIZE)
-
-  for (let i = 0; i < items.length; i += BATCH_SIZE) {
-    const batchNumber = Math.floor(i / BATCH_SIZE) + 1
-    const batch = items.slice(i, i + BATCH_SIZE)
-
-    console.log(`[${label}] Processing batch ${batchNumber}/${totalBatches} (${batch.length} items)`)
-
-    // eslint-disable-next-line no-await-in-loop
-    const batchResults = await handler(batch)
-    results.push(...batchResults)
-  }
-
-  return results
-}
+import { buildHeaders, runInBatches } from './utils.js'
+import { GENERAL_LEDGER_URL } from '../constants.js'
+import type { Account, AccountType } from '../interfaces/account.js'
 
 export async function getAccounts(accountReferences: string[], bearerToken: string): Promise<Account[]> {
   if (accountReferences.length === 0) return []
@@ -75,8 +43,11 @@ async function getOrCreateAccounts(
   const existingRefs = new Set(existingAccounts.map(acc => acc.reference))
   const missingRefs = accountReferences.filter(ref => !existingRefs.has(ref))
 
-  const createdAccounts = await runInBatches(missingRefs, `Create ${type} Accounts`, batch =>
-    Promise.all(batch.map(ref => createAccount(ref, type, bearerToken))),
+  const createdAccounts = await runInBatches(
+    missingRefs,
+    `Create ${type} Accounts`,
+    batch => Promise.all(batch.map(ref => createAccount(ref, type, bearerToken))),
+    50,
   )
 
   return [...createdAccounts, ...existingAccounts]

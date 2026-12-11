@@ -49,7 +49,7 @@ services:
 # GL
   hmpps-prisoner-finance-general-ledger-api:
     image: ghcr.io/ministryofjustice/hmpps-prisoner-finance-general-ledger-api:latest
-    # platform: linux/amd64
+    platform: linux/amd64
     networks:
       - hmpps
     container_name: hmpps-prisoner-finance-general-ledger-api
@@ -81,6 +81,14 @@ services:
       hmpps-prisoner-finance-general-ledger-db:
         condition: service_healthy
         restart: true
+    deploy:
+      resources:
+        reservations:
+          cpus: '4.0'
+          memory: 2G
+        limits:
+          cpus: '6.0'
+          memory: 4G
 
   hmpps-prisoner-finance-general-ledger-db:
     container_name: hmpps-prisoner-finance-general-ledger-db
