@@ -23,6 +23,13 @@ export default async function setupAccounts() {
   console.log(`Created all sub accounts required`)
   console.log(`Prisoner sub accounts: ${createdPrisonerSubAccounts.length}`)
   console.log(`Prison sub accounts: ${createdPrisonSubAccounts.length}`)
+
+  const [prisonerAccountsWithSubAccounts, prisonAccountsWithSubAccounts] = await Promise.all([
+    getOrCreatePrisonerAccounts(prisonerReferencesList, bearerToken),
+    getOrCreatePrisonAccounts(bearerToken),
+  ])
+
+  //  TODO: Setup base prisoner personas i.e. existing transactions, holds, advances, subscriptions ready for gatling tests.
 }
 
 await setupAccounts()
