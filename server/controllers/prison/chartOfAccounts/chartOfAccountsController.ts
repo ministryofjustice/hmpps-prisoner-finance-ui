@@ -17,7 +17,7 @@ class ChartOfAccountsController {
 
     const accountReference = await this.services.prisonerFinanceService.getAccountByReference(caseLoadId)
 
-    res.render('pages/prison/chartOfAccounts/accountlist', {
+    res.render('pages/prison/chartOfAccounts/accountList', {
       subAccountList: accountReference.subAccounts,
     })
   }
