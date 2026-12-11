@@ -45,7 +45,7 @@ describe('Prisoners', () => {
       firstName: 'BOB',
       lastName: 'TAYLOR',
       dateOfBirth: '1990-01-01',
-      prisonerNumber: prisonNumber,
+      prisonerNumber: accountReference,
       prisonId: 'MDI',
       prisonName: 'Moorland (HMP & YOI)',
       status: 'ACTIVE IN',
@@ -82,7 +82,7 @@ describe('Prisoners', () => {
     jest.resetAllMocks()
   })
 
-  const prisonNumber = 'A9971EC'
+  const accountReference = 'A9971EC'
 
   const emptyPageSubscriptionsResponse: Page<PrisonerSubscriptionResponse> = {
     content: [],
@@ -113,7 +113,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
     expect(response.text).toContain(headerTitle)
@@ -133,7 +133,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
   }
@@ -159,21 +159,21 @@ describe('Prisoners', () => {
     expect(response.status).toBe(404)
   }
 
-  describe('/prisoner/:prisonNumber/subscriptions', () => {
+  describe('/prisoner/:accountReference/subscriptions', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
       await verifySubscriptionsPageResponse(
-        `/prisoner/${prisonNumber}/subscriptions`,
+        `/prisoner/${accountReference}/subscriptions`,
         'Subscriptions',
         AuditPage.PRISONER_SUBSCRIPTIONS,
       )
     })
 
     it('should handle API errors (e.g. 500)', async () => {
-      await verifyHoldsPageHandles500(`/prisoner/${prisonNumber}/subscriptions`, AuditPage.PRISONER_SUBSCRIPTIONS)
+      await verifyHoldsPageHandles500(`/prisoner/${accountReference}/subscriptions`, AuditPage.PRISONER_SUBSCRIPTIONS)
     })
 
     test('should return not found when user does not have permission', async () => {
-      await verifyPageHandlesNotFoundOnPrisonerMoneyPermissionFalse(`/prisoner/${prisonNumber}/subscriptions`)
+      await verifyPageHandlesNotFoundOnPrisonerMoneyPermissionFalse(`/prisoner/${accountReference}/subscriptions`)
     })
   })
 })

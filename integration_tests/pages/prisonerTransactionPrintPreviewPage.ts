@@ -42,12 +42,12 @@ export default class TransactionPrintPreviewPage extends AbstractPage {
   }
 
   static async load(page: Page, prisonNumber: string): Promise<TransactionPrintPreviewPage> {
-    await page.goto(`/prisoner/${prisonNumber}/account/print-preview`)
+    await page.goto(`/print/${prisonNumber}/account/print-preview`)
     return this.verifyOnPage(page, prisonNumber)
   }
 
   static async verifyOnPage(page: Page, prisonNumber: string): Promise<TransactionPrintPreviewPage> {
-    expect(new URL(page.url()).pathname).toEqual(`/prisoner/${prisonNumber}/account/print-preview`)
+    expect(new URL(page.url()).pathname).toEqual(`/print/${prisonNumber}/account/print-preview`)
 
     const transactionPreviewPage = new TransactionPrintPreviewPage(page, 'Prisoner Transaction history')
     await expect(transactionPreviewPage.heading).toBeVisible()

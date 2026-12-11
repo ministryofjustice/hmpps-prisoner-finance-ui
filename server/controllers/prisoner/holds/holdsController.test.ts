@@ -111,10 +111,10 @@ describe('HoldsController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    const prisonNumber = 'ABC123KK'
+    const accountReference = 'ABC123KK'
     const mockReq = {
       id: 'req-id-123',
-      params: { prisonNumber },
+      params: { accountReference },
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
@@ -149,7 +149,7 @@ describe('HoldsController', () => {
 
     it('Should call get holds', async () => {
       expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(
-        mockReq.params.prisonNumber,
+        mockReq.params.accountReference,
         '1',
         false,
         undefined,
@@ -158,7 +158,7 @@ describe('HoldsController', () => {
 
     it('Should pass all arguments to render', async () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/holds/holds', {
-        prisonNumber: mockReq.params.prisonNumber,
+        prisonNumber: mockReq.params.accountReference,
         holds: prisonerHolds,
         holdsBalance: mockHoldBalance,
         paginationItems: {
@@ -187,7 +187,7 @@ describe('HoldsController', () => {
     })
 
     it('should call get holds balance', async () => {
-      expect(prisonerFinanceHoldsService.getHoldsBalance).toHaveBeenCalledWith(mockReq.params.prisonNumber)
+      expect(prisonerFinanceHoldsService.getHoldsBalance).toHaveBeenCalledWith(mockReq.params.accountReference)
     })
 
     it('Should log Audit', async () => {
@@ -195,7 +195,7 @@ describe('HoldsController', () => {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       })
     })
 
@@ -203,7 +203,7 @@ describe('HoldsController', () => {
       it('should call the getHolds service with WHF if in the query params', async () => {
         const whfReq = {
           id: 'req-id-123',
-          params: { prisonNumber },
+          params: { accountReference },
           protocol: 'http',
           get: jest.fn().mockReturnValue('localhost:3000'),
           originalUrl: '/audit',
@@ -214,13 +214,13 @@ describe('HoldsController', () => {
         } as unknown as Request
 
         await holdsController.getHolds(whfReq, mockRes, mockNext)
-        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(prisonNumber, '1', false, 'WHF')
+        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(accountReference, '1', false, 'WHF')
       })
 
       it('should call the getHolds service with HOA if in the query params', async () => {
         const hoaReq = {
           id: 'req-id-123',
-          params: { prisonNumber },
+          params: { accountReference },
           protocol: 'http',
           get: jest.fn().mockReturnValue('localhost:3000'),
           originalUrl: '/audit',
@@ -232,12 +232,12 @@ describe('HoldsController', () => {
 
         await holdsController.getHolds(hoaReq, mockRes, mockNext)
 
-        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(prisonNumber, '1', false, 'HOA')
+        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(accountReference, '1', false, 'HOA')
       })
       it('should call the getHolds service with undefined if no hold type in the query params', async () => {
         const allHoldsReq = {
           id: 'req-id-123',
-          params: { prisonNumber },
+          params: { accountReference },
           protocol: 'http',
           get: jest.fn().mockReturnValue('localhost:3000'),
           originalUrl: '/audit',
@@ -248,7 +248,7 @@ describe('HoldsController', () => {
 
         await holdsController.getHolds(allHoldsReq, mockRes, mockNext)
 
-        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(prisonNumber, '1', false, undefined)
+        expect(prisonerFinanceHoldsService.getHolds).toHaveBeenCalledWith(accountReference, '1', false, undefined)
       })
     })
   })

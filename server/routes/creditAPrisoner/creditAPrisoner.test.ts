@@ -24,7 +24,7 @@ const prisonRegisterService = new PrisonRegisterService(null) as jest.Mocked<Pri
 let app: Express
 
 describe('/credit-a-prisoner', () => {
-  const prisonNumber = 'A9971EC'
+  const accountReference = 'A9971EC'
   beforeEach(() => {
     featureFlagService.isFeatureEnabled.mockReturnValue(Promise.resolve(true))
 
@@ -35,7 +35,7 @@ describe('/credit-a-prisoner', () => {
       firstName: 'BOB',
       lastName: 'TAYLOR',
       dateOfBirth: '1990-01-01',
-      prisonerNumber: prisonNumber,
+      prisonerNumber: accountReference,
       prisonId: 'MDI',
       prisonName: 'Moorland (HMP & YOI)',
       status: 'ACTIVE IN',
@@ -60,7 +60,7 @@ describe('/credit-a-prisoner', () => {
         prisonRegisterService,
       },
       userSupplier: () => user,
-      session: { creditForm: { creditSubAccountId: 'ID', prisonerAccountReference: prisonNumber } },
+      session: { creditForm: { creditSubAccountId: 'ID', prisonerAccountReference: accountReference } },
     })
   })
 
@@ -72,7 +72,7 @@ describe('/credit-a-prisoner', () => {
     describe('GET', () => {
       it('Should log page view for credit-to page', async () => {
         return request(app)
-          .get(`/prisoner/${prisonNumber}/money/credit-a-prisoner/credit-to`)
+          .get(`/prisoner/${accountReference}/money/credit-a-prisoner/credit-to`)
           .expect('Content-Type', /html/)
           .expect(_ => {
             expect(auditService.logPageView).toHaveBeenCalledWith(
@@ -81,7 +81,7 @@ describe('/credit-a-prisoner', () => {
                 correlationId: expect.any(String),
                 who: user.username,
                 subjectType: SubjectType.PRISONER,
-                subjectId: prisonNumber,
+                subjectId: accountReference,
               }),
             )
           })
@@ -92,7 +92,7 @@ describe('/credit-a-prisoner', () => {
     describe('GET', () => {
       it('Should log page view for credit-from page', async () => {
         return request(app)
-          .get(`/prisoner/${prisonNumber}/money/credit-a-prisoner/credit-from`)
+          .get(`/prisoner/${accountReference}/money/credit-a-prisoner/credit-from`)
           .expect(() => {
             expect(auditService.logPageView).toHaveBeenCalledWith(
               AuditPage.CREDIT_A_PRISONER_WIZARD_FROM,
@@ -100,7 +100,7 @@ describe('/credit-a-prisoner', () => {
                 correlationId: expect.any(String),
                 who: user.username,
                 subjectType: SubjectType.PRISONER,
-                subjectId: prisonNumber,
+                subjectId: accountReference,
               }),
             )
           })
@@ -111,7 +111,7 @@ describe('/credit-a-prisoner', () => {
     describe('GET', () => {
       it('Should log page view for credit-amount page', async () => {
         return request(app)
-          .get(`/prisoner/${prisonNumber}/money/credit-a-prisoner/credit-amount`)
+          .get(`/prisoner/${accountReference}/money/credit-a-prisoner/credit-amount`)
           .expect(() => {
             expect(auditService.logPageView).toHaveBeenCalledWith(
               AuditPage.CREDIT_A_PRISONER_WIZARD_AMOUNT,
@@ -119,7 +119,7 @@ describe('/credit-a-prisoner', () => {
                 correlationId: expect.any(String),
                 who: user.username,
                 subjectType: SubjectType.PRISONER,
-                subjectId: prisonNumber,
+                subjectId: accountReference,
               }),
             )
           })
@@ -130,7 +130,7 @@ describe('/credit-a-prisoner', () => {
     describe('GET', () => {
       it('Should log page view for credit-confirmation page', async () => {
         return request(app)
-          .get(`/prisoner/${prisonNumber}/money/credit-a-prisoner/credit-confirmation`)
+          .get(`/prisoner/${accountReference}/money/credit-a-prisoner/credit-confirmation`)
           .expect(() => {
             expect(auditService.logPageView).toHaveBeenCalledWith(
               AuditPage.CREDIT_A_PRISONER_WIZARD_CONFIRMATION,
@@ -138,7 +138,7 @@ describe('/credit-a-prisoner', () => {
                 correlationId: expect.any(String),
                 who: user.username,
                 subjectType: SubjectType.PRISONER,
-                subjectId: prisonNumber,
+                subjectId: accountReference,
               }),
             )
           })

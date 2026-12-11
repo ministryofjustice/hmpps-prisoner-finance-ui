@@ -1,0 +1,9 @@
+{#
+ Parameters:
+    subAccountList = an array of sub accounts for the currently selected case load to be displayed in the summary govukSummaryList.
+#}
+{% macro prisonSubAccountList(subAccountList) %}
+  {% set subAccountList = subAccountList | default([]) %}
+
+  {% include "./template.njk" %}
+{% endmacro %}

@@ -32,7 +32,7 @@ const prisonerFinanceHoldsService = new PrisonerFinanceHoldsService(null) as jes
 
 let app: Express
 
-describe('Prisoners', () => {
+describe('Prisoner Holds', () => {
   beforeEach(() => {
     featureFlagService.isFeatureEnabled.mockReturnValue(Promise.resolve(true))
 
@@ -42,7 +42,7 @@ describe('Prisoners', () => {
       firstName: 'BOB',
       lastName: 'TAYLOR',
       dateOfBirth: '1990-01-01',
-      prisonerNumber: prisonNumber,
+      prisonerNumber: accountReference,
       prisonId: 'MDI',
       prisonName: 'Moorland (HMP & YOI)',
       status: 'ACTIVE IN',
@@ -79,7 +79,7 @@ describe('Prisoners', () => {
     jest.resetAllMocks()
   })
 
-  const prisonNumber = 'A9971EC'
+  const accountReference = 'A9971EC'
 
   const emptyPageHoldsResponse: Page<PrisonerHoldResponse> = {
     content: [],
@@ -105,7 +105,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
     expect(response.text).toContain(headerTitle)
@@ -113,7 +113,9 @@ describe('Prisoners', () => {
 
   const verifyHoldsPageHandles500 = async (url: string, auditPage: AuditPage) => {
     const error = Object.assign(new Error('GL error'), { data: { status: 500, userMessage: 'GL Error' } })
+
     prisonerFinanceHoldsService.getHolds.mockRejectedValue(error)
+
     const res = await request(app).get(url).expect(500)
     expect(res.text).toContain('Sorry, there is a problem with the service')
 
@@ -123,7 +125,7 @@ describe('Prisoners', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
   }
@@ -148,13 +150,13 @@ describe('Prisoners', () => {
     expect(response.status).toBe(404)
   }
 
-  describe('/prisoner/:prisonNumber/holds', () => {
+  describe('/prisoner/:accountReference/holds', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
-      await verifyHoldsPageResponse(`/prisoner/${prisonNumber}/holds`, 'Holds', AuditPage.PRISONER_HOLDS)
+      await verifyHoldsPageResponse(`/prisoner/${accountReference}/holds`, 'Holds', AuditPage.PRISONER_HOLDS)
     })
 
     it('should handle API errors (e.g. 500)', async () => {
-      await verifyHoldsPageHandles500(`/prisoner/${prisonNumber}/holds`, AuditPage.PRISONER_HOLDS)
+      await verifyHoldsPageHandles500(`/prisoner/${accountReference}/holds`, AuditPage.PRISONER_HOLDS)
     })
 
     test('should return not found when user does not have permission', async () => {

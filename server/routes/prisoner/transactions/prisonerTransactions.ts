@@ -1,5 +1,5 @@
 import { Router, NextFunction, Request, Response } from 'express'
-import TransactionController from '../../../controllers/prisoner/transactions/transactionsController'
+import TransactionController from '../../../controllers/transactions/transactionsController'
 import { AuditPage } from '../../../services/auditService'
 import { Services } from '../../../services'
 
@@ -10,16 +10,6 @@ export default function routes(services: Services): Router {
   prisonerTransactionsRouter.get('/', (req: Request, res: Response, next: NextFunction) => {
     res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS
     return transactionController.getTransactions(req, res, next)
-  })
-
-  prisonerTransactionsRouter.get('/print-preview', (req: Request, res: Response, next: NextFunction) => {
-    res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_PRINT_PREVIEW
-    return transactionController.printTransactions(req, res, next)
-  })
-
-  prisonerTransactionsRouter.get('/transactions-csv', (req: Request, res: Response, next: NextFunction) => {
-    res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_CSV_DOWNLOAD
-    return transactionController.downloadTransactionsCSV(req, res, next)
   })
 
   prisonerTransactionsRouter.get('/private-cash', (req: Request, res: Response, next: NextFunction) => {

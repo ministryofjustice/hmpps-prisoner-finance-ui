@@ -17,7 +17,7 @@ export default class CreditAPrisonerController {
   }
 
   public getCreditTo = async (req: Request, res: Response, next: NextFunction) => {
-    const prisonerReference = req.params.prisonNumber as string
+    const prisonerReference = req.params.accountReference as string
 
     await this.services.auditService.logPageView(AuditPage.CREDIT_A_PRISONER_WIZARD_TO, {
       who: res.locals.user.username,
@@ -42,7 +42,7 @@ export default class CreditAPrisonerController {
       res.redirect('./credit-from')
     } else {
       const { subAccounts } = await this.services.prisonerFinanceService.getAccountByReference(
-        req.params.prisonNumber as string,
+        req.params.accountReference as string,
       )
       res.render('pages/creditAPrisoner/creditTo/creditTo.njk', {
         errorMap: {
@@ -160,7 +160,7 @@ export default class CreditAPrisonerController {
 
     res.render('pages/creditAPrisoner/creditConfirmation/creditConfirmation.njk', {
       transactionNumber: req.query.transactionNumber,
-      prisonNumber: req.params.prisonNumber,
+      prisonNumber: req.params.accountReference,
     })
   }
 }

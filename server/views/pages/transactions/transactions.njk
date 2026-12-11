@@ -17,6 +17,8 @@
 {% endblock %}
 
 {% block innerContent %}
+
+   {% if isPrisonerSubAccount %}
   <div class="prisoner-transactions-page">
     <ul class="govuk-grid-row card-group">
       <li class="govuk-grid-column-one-quarter card-group__item">
@@ -40,6 +42,7 @@
       </li>
       {% endif %}
       </ul>
+      {%endif %}
 
     <div class="govuk-grid-row moj-filter-layout">
       <div class="govuk-grid-column-one-quarter moj-filter-layout__filter moj-filter-layout__filter--small"
@@ -147,16 +150,19 @@
       <div class="moj-filter-layout__content">
         <div class="moj-action-bar">
           <div class="moj-action-bar__filter moj-action-bar__filter--no-actions"></div>
-          {{ govukButton({
-            text: "Download or print transactions",
-            href:  "/prisoner/" + prisonNumber + '/account/print-preview' + printTransactionQueryString,
-            classes: "govuk-button--secondary",
-            attributes: {
-              "target": "_blank",
-              "rel": "noreferrer noopener"
-            }
-          }) }}
+          {% if isPrisonerSubAccount == true %}
+            {{ govukButton({
+              text: "Download or print transactions",
+              href: printUrl,
+              classes: "govuk-button--secondary",
+              attributes: {
+                "target": "_blank",
+                "rel": "noreferrer noopener"
+              }
+              }) }}
+           {% endif %}
         </div>
+
 
       {% if hasValidationErrors %}
         <p class="transactions-list__filter-error" data-testid="no-transactions-message">
@@ -168,7 +174,7 @@
             paginationItems: paginationItems,
             prisonNames: prisonNames,
             displayTotalBalance: displayTotalBalance,
-            showLocation: true
+            showLocation: true if isPrisonerSubAccount == true else false
         }) }}
       {% endif %}
       </div>

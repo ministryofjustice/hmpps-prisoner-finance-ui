@@ -4,6 +4,8 @@ import { AuditPage } from '../services/auditService'
 import prisonerRouter from './prisoner/prisoner'
 import grantBonusRouter from './grantBonusToPrisoners/grantBonusToPrisoners'
 import PrisonerImageRoutes from './prisonerImageRoutes'
+import chartOfAccountsRouter from './prison/chartOfAccountsRouter'
+import printTransactionsRouter from './print/printTransactions'
 
 export default function routes(services: Services): Router {
   const router = Router()
@@ -28,8 +30,11 @@ export default function routes(services: Services): Router {
     res.locals.breadcrumbs?.addItems({ text: 'Prisoner Finance', href: '/' })
     next()
   })
+
+  router.use('/print', printTransactionsRouter(services))
   router.use('/prisoner', prisonerRouter(services))
   router.use('/grant-bonus-to-prisoners', grantBonusRouter(services))
+  router.use('/prison', chartOfAccountsRouter(services))
 
   return router
 }
