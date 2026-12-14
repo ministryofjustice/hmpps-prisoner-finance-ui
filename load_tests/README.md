@@ -2,15 +2,14 @@
 
 This repo contains code to test the performance of the prisoner finance services using Gatling for JavaScript.
 
-
 Currently the repo contains a set of setup scripts designed to work in a local environment to check functionality and journeys.
 
 To get started, spin up the services with
 
 ```sh
 docker-compose up
+docker compose -f docker-compose-load-test.yml up
 ```
-
 
 Then run the setup scripts with
 

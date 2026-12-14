@@ -6,7 +6,8 @@
   "repository": "git@github.com:ministryofjustice/hmpps-prisoner-finance-ui.git",
   "main": "app.ts",
   "scripts": {
-    "setup": "dotenv -e .env.local -- tsx src/setup/index.ts"
+    "setup": "dotenv -e .env.local -- tsx src/setup/index.ts",
+    "transaction": "dotenv -e .env.local -- tsx src/scripts/transactions.ts"
   },
   "devDependencies": {
     "@gatling.io/cli": "3.16.1",

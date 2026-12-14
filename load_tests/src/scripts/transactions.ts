@@ -34,6 +34,24 @@ interface TransactionResponse {
   postings: PostingResponse[]
   legacyTransactionId: number
 }
+
+interface AccountResponse {
+  id: string
+  referenc: string
+  createdB: string
+  createdA: string
+  type: string
+  subAccount: [
+    {
+      id: string
+      reference: string
+      parentAccountId: string
+      createdBy: string
+      createdAt: string
+    },
+  ]
+}
+
 const GENERAL_LEDGER_URL = process.env.GENERAL_LEDGER_URL || ''
 
 async function buildHeaders(): Promise<Record<string, string>> {
@@ -82,5 +100,21 @@ export const createTransaction = async (
 
   return body
 }
+
+async function resolveAccount(accountReference: string, subAccountReference: string) {
+  const response = await fetch(`${GENERAL_LEDGER_URL}/accounts?reference=${accountReference}`, {
+    method: 'GET',
+    headers: await buildHeaders(),
+  })
+  const body = (await response.json()) as AccountResponse
+  console.log(body)
+}
+
+async function testCreateTransaction() {
+  // createTransaction('87153a34-31c9-42fb-9ecf-6f2bd4b620f0', 'f115c2ba-f34c-4acf-a960-3535603275fa', 10)
+  resolveAccount('E4666ZX', '')
+}
+
+await testCreateTransaction()
 
 export const stopShoutingAtMeEsLint = 0
