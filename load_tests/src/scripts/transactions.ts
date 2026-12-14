@@ -1,5 +1,6 @@
 import { randomUUIDv7 } from 'node:crypto'
 import getAuthToken from './auth.js'
+import prisonerReferencesList from '../data/prisonerAccountReferences.json' with { type: 'json' }
 
 interface CreatePostingRequest {
   type: 'CR' | 'DR'
@@ -35,21 +36,21 @@ interface TransactionResponse {
   legacyTransactionId: number
 }
 
-interface AccountResponse {
-  id: string
-  referenc: string
-  createdB: string
-  createdA: string
-  type: string
-  subAccount: [
-    {
+interface SubAccount {
       id: string
       reference: string
       parentAccountId: string
       createdBy: string
       createdAt: string
-    },
-  ]
+}
+
+interface AccountResponse {
+  id: string
+  reference: string
+  createdBy: string
+  createdAt: string
+  type: string
+  subAccounts: SubAccount[]
 }
 
 const GENERAL_LEDGER_URL = process.env.GENERAL_LEDGER_URL || ''
@@ -101,18 +102,63 @@ export const createTransaction = async (
   return body
 }
 
-async function resolveAccount(accountReference: string, subAccountReference: string) {
+
+
+async function resolveAccount(accountReference: string, subAccountReference: string) : Promise<string> {
+  
   const response = await fetch(`${GENERAL_LEDGER_URL}/accounts?reference=${accountReference}`, {
     method: 'GET',
     headers: await buildHeaders(),
   })
-  const body = (await response.json()) as AccountResponse
-  console.log(body)
+  
+  const accounts = (await response.json()) as AccountResponse[]
+
+  const account = accounts[0]
+  if (!account) {
+    throw new Error(`Account "${accountReference}" not found`)
+  }
+
+  const subAccount = account.subAccounts.find((x) => x.reference === subAccountReference)
+
+  if (!subAccount) {
+    throw new Error(`Sub-account "${subAccountReference}" not found under account "${accountReference}"`)
+  }
+  
+  return subAccount.id
 }
 
+function selectRandomPrisoners(count : number = 5) {
+
+  var selectedPrisoners : string[] = []
+
+  for (let index = 0; index < count; index++) {
+    const random = Math.floor(Math.random() * prisonerReferencesList.length)
+    
+    var selectedPrisoner = prisonerReferencesList[random] as string
+
+    while(selectedPrisoners.find((x) => x === selectedPrisoner )){  
+      const random = Math.floor(Math.random() * prisonerReferencesList.length)
+      selectedPrisoner = prisonerReferencesList[random] as string     
+    }
+
+    selectedPrisoners.push(selectedPrisoner)      
+  }
+}
+
+
 async function testCreateTransaction() {
-  // createTransaction('87153a34-31c9-42fb-9ecf-6f2bd4b620f0', 'f115c2ba-f34c-4acf-a960-3535603275fa', 10)
-  resolveAccount('E4666ZX', '')
+  
+  selectRandomPrisoners(5)
+
+  const prisonerSubAccountId: string = await resolveAccount('E4666ZX', 'CASH')
+  const prisonSubAccount: string = await  resolveAccount('XXI', '5239:SGY')
+
+  // TODO: We should create a 1000 random transacions per selected prisoner
+
+  // await createTransaction(prisonerSubAccountId, prisonSubAccount, 20)
+
+  console.log(prisonerSubAccountId)
+  console.log(prisonSubAccount)
 }
 
 await testCreateTransaction()
