@@ -151,7 +151,7 @@ test.describe('', () => {
 
       await printPreviewPage.waitForLoadState()
 
-      await printPreviewPage.waitForURL(`**/print/${prisonNumber}/account/print-preview**`, { timeout: 2000 })
+      await printPreviewPage.waitForURL(`**/prisoner/${prisonNumber}/account/print-preview**`, { timeout: 2000 })
     })
   })
 
@@ -203,7 +203,7 @@ test.describe('', () => {
         await printPreviewPage.waitForLoadState()
 
         await printPreviewPage.waitForURL(
-          `**/print/${prisonNumber}/account/print-preview**subAccount=${testCase.subAccountReference}**`,
+          `**/prisoner/${prisonNumber}/account/print-preview**subAccount=${testCase.subAccountReference}**`,
           { timeout: 2000 },
         )
       })

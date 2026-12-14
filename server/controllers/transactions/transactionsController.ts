@@ -113,7 +113,7 @@ class TransactionsController {
         hasValidationErrors: !parsedQueries.success,
         ...zodErrors,
         displayTotalBalance: !subAccount,
-        printUrl: `/print/${accountReference}/account/print-preview${printTransactionQueryString}`,
+        printUrl: `/prisoner/${accountReference}/account/print-preview${printTransactionQueryString}`,
         isPrisonerSubAccount: isPrisonerSubAccount ?? true,
       })
     } catch (error) {

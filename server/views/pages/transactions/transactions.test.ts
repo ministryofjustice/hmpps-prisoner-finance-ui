@@ -108,7 +108,7 @@ describe('prisoner transactions page', () => {
     totalBalance: 1000,
     holdBalance: 0,
     prisonNames: [{ prisonId: 'LEI', prisonName: 'Leeds (HMP)' }],
-    printUrl: '/print/A12345/account/print-preview?description=test',
+    printUrl: '/prisoner/A12345/account/print-preview?description=test',
     isPrisonerSubAccount: true,
   }
 
@@ -175,7 +175,7 @@ describe('prisoner transactions page', () => {
 
     const printButton = $('a.govuk-button:contains("Download or print transactions")')
     expect(printButton.length).toBe(1)
-    expect(printButton.attr('href')).toBe('/print/A12345/account/print-preview?description=test')
+    expect(printButton.attr('href')).toBe('/prisoner/A12345/account/print-preview?description=test')
   })
 
   it('Should render no transactions', () => {

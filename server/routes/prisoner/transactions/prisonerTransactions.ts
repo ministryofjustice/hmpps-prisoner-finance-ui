@@ -2,6 +2,7 @@ import { Router, NextFunction, Request, Response } from 'express'
 import TransactionController from '../../../controllers/transactions/transactionsController'
 import { AuditPage } from '../../../services/auditService'
 import { Services } from '../../../services'
+import { getPrisonerData, populatePrisonerDetails } from '../../../middleware/populatePrisonerDetails'
 
 export default function routes(services: Services): Router {
   const prisonerTransactionsRouter = Router({ mergeParams: true })
@@ -31,6 +32,21 @@ export default function routes(services: Services): Router {
     res.locals.headerTitle = 'Savings transactions'
     res.locals.auditPage = AuditPage.PRISONER_SAVINGS_TRANSACTIONS
     return transactionController.getTransactions(req, res, next)
+  })
+
+  prisonerTransactionsRouter.get(
+    '/print-preview',
+    populatePrisonerDetails(services),
+    getPrisonerData,
+    (req: Request, res: Response, next: NextFunction) => {
+      res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_PRINT_PREVIEW
+      return transactionController.printTransactions(req, res, next)
+    },
+  )
+
+  prisonerTransactionsRouter.get('/transactions-csv', (req: Request, res: Response, next: NextFunction) => {
+    res.locals.auditPage = AuditPage.PRISONER_TRANSACTIONS_CSV_DOWNLOAD
+    return transactionController.downloadTransactionsCSV(req, res, next)
   })
 
   return prisonerTransactionsRouter

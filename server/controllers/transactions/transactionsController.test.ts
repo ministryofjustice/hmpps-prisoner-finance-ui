@@ -421,7 +421,7 @@ describe('TransactionsController', () => {
         hasValidationErrors: false,
         displayTotalBalance: false,
         printUrl:
-          '/print/LEI/account/print-preview?startDate=10%2F10%2F2010&endDate=10%2F10%2F2020&debit=false&credit=true&subAccount=2501%3ACANT',
+          '/prisoner/LEI/account/print-preview?startDate=10%2F10%2F2010&endDate=10%2F10%2F2020&debit=false&credit=true&subAccount=2501%3ACANT',
         isPrisonerSubAccount: false,
       })
     })
