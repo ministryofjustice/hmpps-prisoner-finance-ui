@@ -66,10 +66,10 @@ const prisonNumber = 'A124XZ'
 test.describe('', () => {
   test.beforeEach(async ({ page }) => {
     await resetStubs()
-    await login(page)
     await prisonRegisterApi.stubGetPrisonNames()
     await prisonerSearchApi.stubGetPrisoner(prisonNumber)
     await prisonApi.stubGetPrisonerImage()
+    await login(page)
   })
 
   test.describe('Showing transactions print preview', () => {

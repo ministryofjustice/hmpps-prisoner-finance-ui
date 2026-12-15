@@ -86,6 +86,17 @@
               "updatedAt": "2026-09-09T17:06:39.269084Z",
               "rules": [],
               "rollouts": []
+            },
+            {
+              "key": "chart-of-accounts-enabled",
+              "name": "chart-of-accounts-enabled",
+              "description": "",
+              "enabled": true,
+              "type": "BOOLEAN_FLAG_TYPE",
+              "createdAt": "2026-12-09T15:28:37.920581Z",
+              "updatedAt": "2026-12-09T17:06:39.269084Z",
+              "rules": [],
+              "rollouts": []
             }
           ]
         }

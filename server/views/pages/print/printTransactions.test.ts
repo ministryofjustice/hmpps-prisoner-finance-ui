@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test'
-import renderView from '../../../../testutils/renderView'
+import renderView from '../../../testutils/renderView'
 
 describe('Prisoner print transactions page', () => {
-  const template = 'pages/prisoner/transactions/prisonerPrintTransactions.njk'
+  const template = 'pages/print/printTransactions.njk'
 
   const params = {
     transactions: [
@@ -43,7 +43,7 @@ describe('Prisoner print transactions page', () => {
     displayTotalBalance: false,
     subAccount: '' as string | null,
     headerTitle: 'Prisoner Transaction history',
-    prisonNumber: '',
+    accountReference: 'AB123XS',
     firstName: 'John',
     lastName: 'Doe',
     startDate: '01/01/1970',
@@ -64,7 +64,7 @@ describe('Prisoner print transactions page', () => {
     expect(renderedName).toContain(`${params.firstName} ${params.lastName}`)
 
     const renderedPrisonNumber = $(summaryBoxes[1]).text()
-    expect(renderedPrisonNumber).toContain(params.prisonNumber)
+    expect(renderedPrisonNumber).toContain(params.accountReference)
 
     const renderedStartDate = $(summaryBoxes[2]).text()
     expect(renderedStartDate).toContain(params.startDate)

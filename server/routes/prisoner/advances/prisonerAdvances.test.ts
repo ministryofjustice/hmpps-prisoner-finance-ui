@@ -45,7 +45,7 @@ describe('Prisoner Advances', () => {
       firstName: 'BOB',
       lastName: 'TAYLOR',
       dateOfBirth: '1990-01-01',
-      prisonerNumber: prisonNumber,
+      prisonerNumber: accountReference,
       prisonId: 'MDI',
       prisonName: 'Moorland (HMP & YOI)',
       status: 'ACTIVE IN',
@@ -98,7 +98,7 @@ describe('Prisoner Advances', () => {
     })
   })
 
-  const prisonNumber = 'A9971EC'
+  const accountReference = 'A9971EC'
 
   const emptyPageAdvancesResponse: Page<PrisonerAdvanceResponse> = {
     content: [],
@@ -124,7 +124,7 @@ describe('Prisoner Advances', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
     expect(response.text).toContain(headerTitle)
@@ -132,7 +132,9 @@ describe('Prisoner Advances', () => {
 
   const verifyAdvancesPageHandles500 = async (url: string, auditPage: AuditPage) => {
     const error = Object.assign(new Error('GL error'), { data: { status: 500, userMessage: 'GL Error' } })
+
     prisonerFinanceAdvancesService.getAdvances.mockRejectedValue(error)
+
     const res = await request(app).get(url).expect(500)
     expect(res.text).toContain('Sorry, there is a problem with the service')
 
@@ -142,7 +144,7 @@ describe('Prisoner Advances', () => {
         correlationId: expect.any(String),
         who: user.username,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       }),
     )
   }
@@ -167,13 +169,17 @@ describe('Prisoner Advances', () => {
     expect(response.status).toBe(404)
   }
 
-  describe('/prisoner/:prisonNumber/advances', () => {
+  describe('/prisoner/:accountReference/advances', () => {
     it('should return a 200, render the correct page and call the audit service', async () => {
-      await verifyAdvancesPageResponse(`/prisoner/${prisonNumber}/advances`, 'Advances', AuditPage.PRISONER_ADVANCES)
+      await verifyAdvancesPageResponse(
+        `/prisoner/${accountReference}/advances`,
+        'Advances',
+        AuditPage.PRISONER_ADVANCES,
+      )
     })
 
     it('should handle API errors (e.g. 500)', async () => {
-      await verifyAdvancesPageHandles500(`/prisoner/${prisonNumber}/advances`, AuditPage.PRISONER_ADVANCES)
+      await verifyAdvancesPageHandles500(`/prisoner/${accountReference}/advances`, AuditPage.PRISONER_ADVANCES)
     })
 
     test('should return not found when user does not have permission', async () => {

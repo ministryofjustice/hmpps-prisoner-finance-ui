@@ -17,7 +17,7 @@ export default function getPrisonNames(services: Services): RequestHandler {
       next()
     } catch (error) {
       // eslint-disable-next-line no-console
-      console.error(error)
+      console.error('GetPrisonNames error:', error)
       res.locals.prisonNames = prisonNamesCache.response
       next()
     }

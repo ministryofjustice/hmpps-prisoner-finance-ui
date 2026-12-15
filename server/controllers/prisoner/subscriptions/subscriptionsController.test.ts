@@ -105,16 +105,17 @@ describe('SubscriptionsController', () => {
       locals: {
         user: { username: 'test-user' },
         auditPage: AuditPage.PRISONER_SUBSCRIPTIONS,
+        isPrisonerSubAccount: true,
       },
       render: jest.fn(),
       redirect: jest.fn(),
       status: jest.fn().mockReturnThis(),
     } as unknown as Response
 
-    const prisonNumber = 'ABC123KK'
+    const accountReference = 'ABC123KK'
     const mockReq = {
       id: 'req-id-123',
-      params: { prisonNumber },
+      params: { accountReference },
       protocol: 'http',
       get: jest.fn().mockReturnValue('localhost:3000'),
       originalUrl: '/audit',
@@ -148,25 +149,25 @@ describe('SubscriptionsController', () => {
         who: mockRes.locals.user.username,
         correlationId: mockReq.id,
         subjectType: SubjectType.PRISONER,
-        subjectId: prisonNumber,
+        subjectId: accountReference,
       })
     })
 
     it('Should call get subscriptions', () => {
       expect(prisonerFinanceSubscriptionsService.getSubscriptions).toHaveBeenCalledWith(
-        mockReq.params.prisonNumber,
+        mockReq.params.accountReference,
         '1',
         false,
       )
     })
 
     it('Should call get getSubscriptionsSummary', () => {
-      expect(prisonerFinanceSubscriptionsService.getSubscriptionsSummary).toHaveBeenCalledWith(prisonNumber)
+      expect(prisonerFinanceSubscriptionsService.getSubscriptionsSummary).toHaveBeenCalledWith(accountReference)
     })
 
     it('Should call get render', () => {
       expect(mockRes.render).toHaveBeenCalledWith('pages/prisoner/subscriptions/subscriptions', {
-        prisonNumber: mockReq.params.prisonNumber,
+        prisonNumber: mockReq.params.accountReference,
         subscriptions: pagedSubscriptionsResponse.content,
         subscriptionTotal: summaryResponse.weeklyPaymentAmount,
         paginationItems: {

@@ -12,6 +12,7 @@ export default function setUpFeatureFlags(featureFlagService: FeatureFlagService
         HOLDS_ENABLED: await featureFlagService.isFeatureEnabled('holds-enabled'),
         ADVANCES_ENABLED: await featureFlagService.isFeatureEnabled('advances-enabled'),
         SUBSCRIPTIONS_ENABLED: await featureFlagService.isFeatureEnabled('subscriptions-enabled'),
+        CHART_OF_ACCOUNTS_ENABLED: await featureFlagService.isFeatureEnabled('chart-of-accounts-enabled'),
       }
 
       res.locals.featureFlags = featureFlags

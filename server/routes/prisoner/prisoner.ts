@@ -2,7 +2,6 @@ import { Request, Response, NextFunction, Router } from 'express'
 import { capitalize } from 'lodash'
 import { Services } from '../../services'
 import { getPrisonerData, populatePrisonerDetails } from '../../middleware/populatePrisonerDetails'
-import getPrisonNames from '../../middleware/getPrisonNames'
 import prisonerNotFoundHandler from '../../middleware/prisonerNotFoundHandler'
 import creditAPrisonerRouter from '../creditAPrisoner/creditAPrisoner'
 import prisonerTransactionsRouter from './transactions/prisonerTransactions'
@@ -19,34 +18,29 @@ export default function routes(services: Services): Router {
   prisonerRouter.get('/', findPrisonerController.getFindPrisoner)
 
   // default middlewares
-  prisonerRouter.use(
-    '/:prisonNumber',
-    populatePrisonerDetails(services),
-    getPrisonerData,
-    getPrisonNames(services),
-    prisonerNotFoundHandler,
-  )
-  prisonerRouter.get('/:prisonNumber', prisonerProfileController(services))
+  prisonerRouter.use('/:accountReference', populatePrisonerDetails(services), getPrisonerData, prisonerNotFoundHandler)
+  prisonerRouter.get('/:accountReference', prisonerProfileController(services))
 
   function formatName(firstName: string, lastName: string): string {
     return `${capitalize(lastName)}, ${capitalize(firstName)}`
   }
 
-  prisonerRouter.use('/:prisonNumber', (req: Request, res: Response, next: NextFunction) => {
-    // Default to undefined and fallback to prisonNumber incase service unreachable
-    const prisonNumber = req.params.prisonNumber as string
+  prisonerRouter.use('/:accountReference', (req: Request, res: Response, next: NextFunction) => {
+    // Default to undefined and fallback to accountReference incase service unreachable
+    const accountReference = req.params.accountReference as string
     const { firstName, lastName } = res.locals.prisonerDetails ?? {}
-    const text = firstName ? formatName(firstName, lastName) : prisonNumber
+    const text = firstName ? formatName(firstName, lastName) : accountReference
 
-    res.locals.breadcrumbs?.addItems({ text, href: `/prisoner/${prisonNumber}` })
+    res.locals.isPrisonerSubAccount = true
+    res.locals.breadcrumbs?.addItems({ text, href: `/prisoner/${accountReference}` })
     next()
   })
 
-  prisonerRouter.use('/:prisonNumber/account', prisonerTransactionsRouter(services))
-  prisonerRouter.use('/:prisonNumber/holds', prisonerHoldsRouter(services))
-  prisonerRouter.use('/:prisonNumber/advances', prisonerAdvancesRouter(services))
-  prisonerRouter.use('/:prisonNumber/subscriptions', prisonerSubscriptionsRouter(services))
-  prisonerRouter.use('/:prisonNumber/money/credit-a-prisoner', creditAPrisonerRouter(services))
+  prisonerRouter.use('/:accountReference/account', prisonerTransactionsRouter(services))
+  prisonerRouter.use('/:accountReference/holds', prisonerHoldsRouter(services))
+  prisonerRouter.use('/:accountReference/advances', prisonerAdvancesRouter(services))
+  prisonerRouter.use('/:accountReference/subscriptions', prisonerSubscriptionsRouter(services))
+  prisonerRouter.use('/:accountReference/money/credit-a-prisoner', creditAPrisonerRouter(services))
 
   return prisonerRouter
 }
