@@ -44,7 +44,8 @@ describe('PrisonerFinanceAdvancesService', () => {
 
   const advancePayment: PrisonerAdvancePaymentsResponse = {
     id: '1',
-    transactionId: '',
+    description: 'Payment',
+    postingType: 'DR',
     createdAt: '',
     createdBy: 'TEST',
     amount: 10,

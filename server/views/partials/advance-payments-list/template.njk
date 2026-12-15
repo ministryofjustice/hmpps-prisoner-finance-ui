@@ -6,9 +6,18 @@
   {% set rows = [] %}
   {% for payment in advancePayments %}
 
+    {%- set amount = payment.amount if payment.postingType == 'CR' else -1 * payment.amount -%}
+    {%- set amountClasses = "amount" -%}
+    {%- if payment.postingType == 'CR' -%}
+      {%- set amountClasses = amountClasses + " amount-credit" -%}
+    {%- else -%}
+      {%- set amountClasses = amountClasses + " amount-debit" -%}
+    {%- endif -%}
+
     {% set rowData = [
       { text: payment.createdAt | formatDateForView | safe },
-      { text: payment.amount | penceToPound, format: "numeric"  },
+      { text: payment.description },
+      { text: amount | penceToPound, format: "numeric",  classes: amountClasses},
       { text: payment.createdBy },
       { text: payment.location | convertPrisonIdToName(prisonNames)}
       ] %}
@@ -18,7 +27,8 @@
   <div class="advance-payments-list">
     {% set head = [
       { text: "Date" },
-      { text: "Payment amount", format: "numeric" },
+      { text: "Description"},
+      { text: "Amount", format: "numeric" },
       { text: "Created by" },
       { text: "Location" }
     ] %}

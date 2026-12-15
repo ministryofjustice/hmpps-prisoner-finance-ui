@@ -28,7 +28,8 @@ describe('Prisoner Finance Component: Advance Payments list', () => {
   const advancePayment: PrisonerAdvancePaymentsResponse = {
     id: '',
     advanceId: '',
-    transactionId: '',
+    description: 'Payment',
+    postingType: 'DR',
     createdBy: 'TEST',
     createdAt: '2026-03-10T10:48:28.094Z',
     amount: 1,

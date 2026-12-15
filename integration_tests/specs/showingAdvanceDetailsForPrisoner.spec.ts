@@ -20,7 +20,8 @@ test.describe('Show advances for prisoner', () => {
     {
       id: '1',
       advanceId,
-      transactionId: '',
+      description: 'Advance credit',
+      postingType: 'CR',
       createdAt: '2026-10-10T10:48:28.094Z',
       createdBy: 'TEST',
       amount: 10,
@@ -29,7 +30,8 @@ test.describe('Show advances for prisoner', () => {
     {
       id: '2',
       advanceId,
-      transactionId: '',
+      description: 'Payment',
+      postingType: 'DR',
       createdAt: '2026-10-11T10:48:28.094Z',
       createdBy: 'Billy',
       amount: 100,
@@ -38,7 +40,8 @@ test.describe('Show advances for prisoner', () => {
     {
       id: '3',
       advanceId,
-      transactionId: '',
+      description: 'Reversal payment',
+      postingType: 'CR',
       createdAt: '2026-10-16T10:48:28.094Z',
       createdBy: 'TEST',
       amount: 1,
@@ -47,7 +50,8 @@ test.describe('Show advances for prisoner', () => {
     {
       id: '4',
       advanceId,
-      transactionId: '',
+      description: 'Written off',
+      postingType: 'DR',
       createdAt: '2026-10-17T10:48:28.094Z',
       createdBy: 'TEST',
       amount: 5,
@@ -56,7 +60,8 @@ test.describe('Show advances for prisoner', () => {
     {
       id: '5',
       advanceId,
-      transactionId: '',
+      description: 'Reversal written off',
+      postingType: 'CR',
       createdAt: '2026-10-19T10:48:28.094Z',
       createdBy: 'TEST',
       amount: 9,
@@ -96,12 +101,12 @@ test.describe('Show advances for prisoner', () => {
     expect(prisonerAdvancesPage.advancePaymentsList).toBeVisible()
     expect(prisonerAdvancesPage.advancePaymentsList).toContainText(
       [
-        'Date Payment amount Created by Location',
-        '10/10/202611:48 0.10 TEST Leeds (HMP)',
-        '11/10/202611:48 1.00 Billy Leeds (HMP)',
-        '16/10/202611:48 0.01 TEST Leeds (HMP)',
-        '17/10/202611:48 0.05 TEST Leeds (HMP)',
-        '19/10/202611:48 0.09 TEST Leeds (HMP)',
+        'Date Description Amount Created by Location',
+        '10/10/202611:48 Advance credit 0.10 TEST Leeds (HMP)',
+        '11/10/202611:48 Payment -1.00 Billy Leeds (HMP)',
+        '16/10/202611:48 Reversal payment 0.01 TEST Leeds (HMP)',
+        '17/10/202611:48 Written off -0.05 TEST Leeds (HMP)',
+        '19/10/202611:48 Reversal written off 0.09 TEST Leeds (HMP)',
       ].join('\n'),
     )
 
