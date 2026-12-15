@@ -126,7 +126,8 @@ describe('Prison Finance Advances Api', () => {
       const advancePayment: PrisonerAdvancePaymentsResponse = {
         id: '1',
         advanceId: '',
-        transactionId: '',
+        description: 'Payment',
+        postingType: 'DR',
         createdAt: '',
         createdBy: 'TEST',
         amount: 10,
