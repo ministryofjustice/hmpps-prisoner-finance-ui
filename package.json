@@ -112,7 +112,7 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "@opentelemetry/core": "2.12.1",
+    "@opentelemetry/core": "3.1.2",
     "brace-expansion": "5.1.4",
     "js-yaml": "5.6.0",
     "braces": "^3.0.3",
