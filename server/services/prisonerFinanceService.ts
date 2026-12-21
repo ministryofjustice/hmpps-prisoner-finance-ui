@@ -94,6 +94,7 @@ export default class PrisonerFinanceService {
     debit,
     description,
     hasValidationErrors,
+    isPrisonerSubAccount,
   }: {
     accountReference: string
     subAccountReference?: string
@@ -105,7 +106,11 @@ export default class PrisonerFinanceService {
     debit?: string
     description?: string
     hasValidationErrors: boolean
-  }): Promise<[Page<PrisonerTransactionResponse>, AccountBalanceResponse | SubAccountBalanceResponse]> {
+    isPrisonerSubAccount: boolean
+  }): Promise<
+    | [Page<PrisonerTransactionResponse>, AccountBalanceResponse | SubAccountBalanceResponse]
+    | [Page<PrisonerTransactionResponse>]
+  > {
     const transactionsPromise = !hasValidationErrors
       ? this.getAccountTransactionsByReference({
           accountReference,
@@ -120,11 +125,13 @@ export default class PrisonerFinanceService {
         })
       : Promise.resolve(emptyPage)
 
-    const balancePromise = subAccountReference
-      ? this.getSubAccountBalance(accountReference, subAccountReference)
-      : this.getAccountBalance(accountReference)
-
-    return Promise.all([transactionsPromise, balancePromise])
+    if (isPrisonerSubAccount) {
+      const balancePromise = subAccountReference
+        ? this.getSubAccountBalance(accountReference, subAccountReference)
+        : this.getAccountBalance(accountReference)
+      return Promise.all([transactionsPromise, balancePromise])
+    }
+    return Promise.all([transactionsPromise])
   }
 
   getAccountByReference(accountReference: string): Promise<AccountResponse> {
