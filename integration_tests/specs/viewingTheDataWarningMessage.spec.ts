@@ -125,7 +125,7 @@ test.describe('Viewing the data warning message', () => {
       const dataWarningBanner = page.locator('.data-warning-banner')
       await expect(dataWarningBanner).toBeVisible()
       await expect(dataWarningBanner).toContainText(
-        'This web page is for testing only. The data you will see is the financial data of real prisoners, but may be inaccurate or incomplete',
+        'Prisoner Finance has reduced support from Thursday 24 December to Monday 4 January. You can still access this data in NOMIS. If you have any questions or concerns email digital-prisoner-finance@justice.gov.uk',
       )
     })
   }
