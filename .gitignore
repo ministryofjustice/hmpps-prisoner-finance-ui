@@ -128,3 +128,5 @@ integration_tests/screenshots/
 output.*
 
 *volume*
+
+load_tests/target

@@ -104,7 +104,7 @@ export const createTransaction = async (
 
 
 
-async function resolveAccount(accountReference: string, subAccountReference: string) : Promise<string> {
+export async function resolveAccount(accountReference: string, subAccountReference: string) : Promise<string> {
   
   const response = await fetch(`${GENERAL_LEDGER_URL}/accounts?reference=${accountReference}`, {
     method: 'GET',

@@ -4,7 +4,7 @@ export type AccountType = 'PRISON' | 'PRISONER'
 
 export interface Account {
   id: string
-  type: AccountType
+  type: string
   reference: string
   subAccounts: SubAccountResponse[]
 }
