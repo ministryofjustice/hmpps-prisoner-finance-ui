@@ -1,0 +1,27 @@
+{
+  "name": "prisoner-finance-load-tests",
+  "version": "0.0.1",
+  "description": "A suite of gatling tests for performance testing",
+  "type": "module",
+  "repository": "git@github.com:ministryofjustice/hmpps-prisoner-finance-ui.git",
+  "main": "app.ts",
+  "scripts": {
+    "setup": "dotenv -e .env.local -- tsx src/setup/index.ts",
+    "transaction": "dotenv -e .env.local -- tsx src/scripts/transactions.ts",
+    "scratch": "dotenv -e .env.local -- tsx src/app.ts",
+    "gatlin:test": "dotenv -e .env.local -- tsx src/setUp.ts && dotenv -e .env.local -- gatling run --typescript --sources-folder src/scenarios --simulation index"
+  },
+  "devDependencies": {
+    "@gatling.io/cli": "3.16.1",
+    "@gatling.io/core": "^3.16.1",
+    "@gatling.io/http": "^3.16.1",
+    "@types/node": "^26.6.11",
+    "dotenv-cli": "^10.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0"
+  }
+}
