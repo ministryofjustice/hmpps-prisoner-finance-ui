@@ -47,7 +47,8 @@ class TransactionsController {
         zodErrors = formatValidationErrors(parsedQueries.error)
       }
 
-      const [transactionPage, accountBalance] = await this.services.prisonerFinanceService.getTransactionPage({
+      // eslint-disable-next-line prefer-const
+      let [transactionPage, accountBalance] = await this.services.prisonerFinanceService.getTransactionPage({
         accountReference,
         subAccountReference: subAccount,
         page,
@@ -58,9 +59,11 @@ class TransactionsController {
         debit,
         description,
         hasValidationErrors: !parsedQueries.success,
+        isPrisonerSubAccount,
       })
 
       let holdBalance: PrisonerHoldsBalanceResponse = { amount: 0, balanceDateTime: '', hoa: 0, whf: 0 }
+      accountBalance = accountBalance ?? { amount: 0, balanceDateTime: '', accountId: '' }
 
       if (isPrisonerSubAccount && res.locals.featureFlags.HOLDS_ENABLED && subAccount !== 'SAVINGS') {
         if (subAccount != null) {

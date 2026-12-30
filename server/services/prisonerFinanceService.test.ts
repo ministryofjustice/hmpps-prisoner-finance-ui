@@ -131,7 +131,7 @@ describe('AuditHistoryService', () => {
   })
 
   describe('getTransactionPage', () => {
-    it('should call both getTransactions and getBalance when there are no validation errors', async () => {
+    it('should call both getTransactions and getBalance when there are no validation errors and is prisonerSubAccount', async () => {
       const mockResponse = { accountId: '0000-0000-0000-0001', amount: 100.5, balanceDateTime: '2023-01-01' }
       apiClient.getAccountBalance.mockResolvedValue(mockResponse)
       apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
@@ -150,6 +150,7 @@ describe('AuditHistoryService', () => {
         endDate,
         description,
         hasValidationErrors: false,
+        isPrisonerSubAccount: true,
       })
 
       expect(apiClient.getAccountBalance).toHaveBeenCalledWith('A1234BC')
@@ -165,7 +166,7 @@ describe('AuditHistoryService', () => {
       expect(result).toEqual([emptyPageTransactionsResponse, mockResponse])
     })
 
-    it('should only call getBalance when there are validation errors', async () => {
+    it('should only call getBalance when there are validation errors and is prisonerSubAccount', async () => {
       const mockResponse = { accountId: '0000-0000-0000-0001', amount: 100.5, balanceDateTime: '2023-01-01' }
       apiClient.getAccountBalance.mockResolvedValue(mockResponse)
       apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
@@ -182,12 +183,46 @@ describe('AuditHistoryService', () => {
         startDate,
         endDate,
         hasValidationErrors: true,
+        isPrisonerSubAccount: true,
       })
 
       expect(apiClient.getAccountBalance).toHaveBeenCalledWith('A1234BC')
       expect(apiClient.getAccountTransactionsByReference).not.toHaveBeenCalled()
 
       expect(result).toEqual([emptyPageTransactionsResponse, mockResponse])
+    })
+
+    it('should not call getBalance for prisonAccounts', async () => {
+      apiClient.getAccountTransactionsByReference.mockResolvedValue(emptyPageTransactionsResponse)
+
+      const prisonNumber = 'A1234BC'
+      const startDate = '10/10/2010'
+      const endDate = '10/10/2020'
+      const page = '1'
+      const description = 'Mars Bar'
+
+      const result = await service.getTransactionPage({
+        accountReference: prisonNumber,
+        page,
+        pageSize: '25',
+        startDate,
+        endDate,
+        description,
+        hasValidationErrors: false,
+        isPrisonerSubAccount: false,
+      })
+
+      expect(apiClient.getAccountBalance).not.toHaveBeenCalled()
+      expect(apiClient.getAccountTransactionsByReference).toHaveBeenCalledWith({
+        accountReference: prisonNumber,
+        page,
+        pageSize: '25',
+        startDate,
+        endDate,
+        description,
+      })
+
+      expect(result).toEqual([emptyPageTransactionsResponse])
     })
   })
 })

@@ -193,6 +193,7 @@ describe('TransactionsController', () => {
         credit,
         subAccountReference: mockRes.locals.subAccount,
         hasValidationErrors: false,
+        isPrisonerSubAccount: true,
       })
     })
 
@@ -305,6 +306,7 @@ describe('TransactionsController', () => {
         credit,
         subAccountReference: null,
         hasValidationErrors: false,
+        isPrisonerSubAccount: true,
       })
     })
 
@@ -437,6 +439,7 @@ describe('TransactionsController', () => {
         credit,
         subAccountReference: mockRes.locals.subAccount,
         hasValidationErrors: false,
+        isPrisonerSubAccount: false,
       })
     })
 
